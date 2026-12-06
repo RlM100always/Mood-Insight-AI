@@ -315,7 +315,13 @@ for attempt in $(seq 1 8); do
   sleep 2
 done
 grep -Fq 'Export encrypted backup' window.xml || { echo "FAILED: encrypted backup export control not visible" >&2; exit 1; }
-grep -Fq 'Choose backup file to restore' window.xml || { echo "FAILED: encrypted backup restore control not visible" >&2; exit 1; }
+for attempt in $(seq 1 10); do
+  capture || true
+  if test -s window.xml && grep -Fq 'Choose backup file to restore' window.xml; then break; fi
+  adb shell input swipe 490 1530 490 720 350 || true
+  sleep 2
+done
+grep -Fq 'Choose backup file to restore' window.xml || { echo "FAILED: encrypted backup restore control not visible after scrolling" >&2; exit 1; }
 
 find_and_tap "Backup passphrase"
 adb shell input text "$BACKUP_PASSPHRASE"
