@@ -102,7 +102,7 @@ jobs:
         with:
           name: android-emulator-diagnostics
           path: |
-            android-smoke.png
+            android-*.png
             android-diagnostics.txt
             window.xml
           if-no-files-found: ignore
