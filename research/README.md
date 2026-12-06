@@ -53,6 +53,13 @@ python research/train_daily_model.py --data research/approved-data/daily.csv --r
 The flags do not independently verify claims. Keep source data in an approved secure environment, and do not copy the research artifact into the app before independent review and additional temporal/subgroup validation.
 
 
+
+## Synthetic pipeline smoke test (not thesis results)
+
+The CI workflow also runs `research.synthetic_benchmark`. It generates a deterministic cohort of 150 simulated profiles with 16 simulated daily records each (2,400 rows), creates consecutive-day pairs, applies an 80/20 participant-group holdout and five-fold grouped cross-validation, and executes the Random Forest, Decision Tree, Logistic Regression and neural-network baseline pipelines.
+
+The JSON report is uploaded as the `synthetic-model-pipeline-smoke-test` GitHub Actions artifact. Its `research_result` field is always `false`. The numbers verify that the code runs on a controlled simulation only. They are not human mood-prediction accuracy, do not validate the hypotheses, and must not be presented as thesis findings or used to choose a production model.
+
 ## Australian longitudinal data leads to investigate
 
 The Research Data Australia catalogue lists two relevant candidate datasets from the Young and Well Towns research program:
