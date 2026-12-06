@@ -52,9 +52,15 @@ if ! test -s "$apk"; then echo "APK artifact not found" >&2; exit 1; fi
 wait_for_device_ready
 test -s mobile/e2e-restore-fixture.mibak || { echo "Encrypted E2E restore fixture is missing" >&2; exit 1; }
 test -s mobile/e2e-restore-fixture-tampered.mibak || { echo "Encrypted E2E integrity fixture is missing" >&2; exit 1; }
+# Stage synthetic restore fixtures using the emulator's writable test image.
+# The Android 13 emulator's regular shell user cannot create files in Downloads.
+adb root >/dev/null 2>&1 || true
+adb wait-for-device
 adb shell mkdir -p /sdcard/Download
 adb push mobile/e2e-restore-fixture.mibak /sdcard/Download/mood-insight-e2e-backup.mibak >> "$DIAG" 2>&1
 adb push mobile/e2e-restore-fixture-tampered.mibak /sdcard/Download/mood-insight-e2e-backup-tampered.mibak >> "$DIAG" 2>&1
+adb unroot >/dev/null 2>&1 || true
+adb wait-for-device
 adb install -r "$apk"
 adb logcat -c || true
 adb shell input keyevent 82 || true
