@@ -101,3 +101,6 @@ The app is for wellbeing education, not a diagnostic/therapeutic or crisis-manag
 - Added portable encrypted backup: AES-256-GCM with PBKDF2-SHA256, random salt/nonce and strict payload validation. Restore merges missing dates, keeps existing same-day entries and restores preferences.
 - A lost backup passphrase cannot be recovered. Keep the encrypted file and passphrase separately.
 - Stable signing and physical-device tests remain release gates; see ANDROID_SIGNING.md and mobile/DEVICE_TEST_CHECKLIST.md.
+
+
+Backup export prepares an encrypted file in private app storage. Sharing it is a separate, user-initiated action.
