@@ -110,26 +110,31 @@ tap_label(){
   capture || { echo "Could not capture hierarchy" >&2; return 1; }
   python3 - "$needle" <<'PY'
 import re,sys,xml.etree.ElementTree as ET
-needle=sys.argv[1].lower()
+needle=sys.argv[1].strip().lower()
 nodes=list(ET.parse('window.xml').getroot().iter())
-# Prefer the actual clickable Android accessibility node (e.g. Button content-desc="Edit")
-# over its child TextView, which can have a different hit area in React Native.
-for clickable_pass in (True,False):
-    for node in nodes:
-        text=(node.attrib.get('text','')+' '+node.attrib.get('content-desc','')).lower()
-        if needle not in text:
-            continue
-        is_clickable=node.attrib.get('clickable')=='true'
-        if is_clickable != clickable_pass:
-            continue
-        bounds=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',node.attrib.get('bounds',''))
-        if bounds:
-            x1,y1,x2,y2=map(int,bounds.groups())
-            # React Native can expose off-screen controls with zero-sized bounds.
-            # Do not tap (0, 0); let find_and_tap scroll until the control is visible.
-            if x2 > x1 and y2 > y1:
-                print(f'{(x1+x2)//2} {(y1+y2)//2}')
-                sys.exit(0)
+# Match exact accessibility labels first. This prevents short actions such as
+# "Edit" from accidentally matching descriptive copy like "edit or remove".
+for exact_pass in (True,False):
+    for clickable_pass in (True,False):
+        for node in nodes:
+            values=[
+                node.attrib.get('text','').strip().lower(),
+                node.attrib.get('content-desc','').strip().lower()
+            ]
+            matched = needle in values if exact_pass else any(needle in value for value in values)
+            if not matched:
+                continue
+            is_clickable=node.attrib.get('clickable')=='true'
+            if is_clickable != clickable_pass:
+                continue
+            bounds=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',node.attrib.get('bounds',''))
+            if bounds:
+                x1,y1,x2,y2=map(int,bounds.groups())
+                # React Native can expose off-screen controls with zero-sized bounds.
+                # Do not tap (0, 0); let find_and_tap scroll until the control is visible.
+                if x2 > x1 and y2 > y1:
+                    print(f'{(x1+x2)//2} {(y1+y2)//2}')
+                    sys.exit(0)
 raise SystemExit('Accessibility label not visible: '+needle)
 PY
 }
@@ -186,8 +191,9 @@ sleep 2
 find_and_tap "Enter my private space"
 wait_for_text "How are you feeling?"
 echo "PASS: consent saved, SQLCipher initialized and dashboard rendered"
-adb exec-out screencap -p > android-smoke.png
-test -s android-smoke.png
+adb exec-out screencap -p > android-today.png
+cp android-today.png android-smoke.png
+test -s android-today.png
 echo "ANDROID SMOKE PASS: APK installation, launch, welcome, consent, encrypted vault, dashboard."
 
 # End-to-end feature checks on a fresh disposable emulator.
@@ -218,9 +224,13 @@ if grep -Fq 'No entries match' window.xml; then
   exit 1
 fi
 echo "PASS: journal navigation and saved entry rendered"
+adb shell input swipe 490 1500 490 650 400 || true
+sleep 2
+adb exec-out screencap -p > android-journal.png
 
 find_and_tap "Edit"
 wait_for_text "How are you feeling?"
+adb exec-out screencap -p > android-edit-return.png
 echo "PASS: previously saved check-in is editable"
 
 # Verify SQLCipher persistence after the native process is fully stopped.
@@ -236,6 +246,14 @@ if grep -Fq 'No entries match' window.xml; then
 fi
 echo "PASS: encrypted journal survives a full app process restart"
 
+# Capture the personal insight screen from the real native app.
+find_and_tap "Patterns tab"
+scroll_to_top
+wait_for_text "A picture of your patterns"
+wait_for_text "Personal learning experiment"
+adb exec-out screencap -p > android-patterns.png
+echo "PASS: Patterns screen rendered"
+
 # Exercise a real guided activity and feedback workflow.
 find_and_tap "Activities tab"
 # A tab may retain the previous ScrollView offset. Return to the top before
@@ -246,6 +264,7 @@ for attempt in 1 2 3; do
 done
 wait_for_text "Small actions, real choices"
 wait_for_text_while_scrolling "Three suggestions for right now"
+adb exec-out screencap -p > android-activities.png
 find_and_tap "See guided steps"
 wait_for_text "A simple step-by-step guide"
 find_and_tap "I completed or tried this"
@@ -259,6 +278,7 @@ echo "PASS: activity feedback control accepted a tap"
 find_and_tap "Progress tab"
 scroll_to_top
 wait_for_text_while_scrolling "Your wellbeing journey"
+adb exec-out screencap -p > android-progress.png
 echo "PASS: Progress screen and activity goals rendered"
 
 find_and_tap "Privacy tab"
@@ -273,6 +293,7 @@ for attempt in $(seq 1 8); do
   sleep 3
 done
 grep -Fq 'PASS:' window.xml || { echo "FAILED: local database health check did not report PASS" >&2; exit 1; }
+adb exec-out screencap -p > android-privacy.png
 echo "PASS: in-app SQLCipher read/write, journal, activity and preferences diagnostics"
 
 adb exec-out screencap -p > android-smoke.png
