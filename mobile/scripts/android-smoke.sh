@@ -324,11 +324,9 @@ find_and_tap "Confirm backup passphrase"
 adb shell input text "$BACKUP_PASSPHRASE"
 adb shell input keyevent 4 || true
 find_and_tap "Export encrypted backup"
-sleep 3
-adb shell input keyevent 4 || true
-sleep 3
 wait_for_text_while_scrolling "Encrypted backup prepared"
-echo "PASS: encrypted backup export completed through the native share sheet"
+adb exec-out screencap -p > android-backup-export.png
+echo "PASS: encrypted backup file created and ready for explicit sharing"
 
 # Wrong passphrase must fail before a restore confirmation or any database change.
 enter_backup_passphrase "WrongPasswordForE2E2026"
@@ -344,6 +342,7 @@ open_download_fixture "mood-insight-e2e-backup.mibak"
 wait_for_text "Restore encrypted backup?"
 find_and_tap "Merge backup"
 wait_for_text_while_scrolling "Restore complete: added 1 check-ins and 1 activity records"
+adb exec-out screencap -p > android-backup-restore.png
 echo "PASS: encrypted backup restored and same-day local entry preserved"
 
 find_and_tap "Journal tab"
