@@ -42,6 +42,8 @@ test('Android smoke exercises encrypted backup export, restore and failure cases
   const fixture=readFileSync(new URL('../scripts/create-e2e-backup.mjs',import.meta.url),'utf8');
   assert.ok(script.includes('PASS: encrypted backup file created and ready for explicit sharing'));
   assert.ok(script.includes('wait_for_text_while_scrolling "Encrypted backup prepared"'));
+  assert.ok(script.includes("encrypted backup restore control not visible after scrolling"));
+  assert.ok(script.includes("for attempt in $(seq 1 10); do"));
   const backupUi=readFileSync(new URL('../src/ui/BackupRestore.tsx',import.meta.url),'utf8');
   assert.ok(backupUi.includes('setBackupUri(uri)'));
   assert.ok(backupUi.includes('Share encrypted backup'));
