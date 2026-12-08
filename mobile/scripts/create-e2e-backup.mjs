@@ -9,7 +9,7 @@ const day=(value)=>{
  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 };
 const today=day(now);
-const yesterday=day(now-86_400_000);
+const restoreDay=day(now-61*86_400_000);
 const entry=(id,date,mood,note,created_at)=>({
  id,day:date,mood,sleep_hours:7,exercise_min:20,stress:2,note,
  energy:4,sleep_quality:4,context_tags:'Study',
@@ -19,12 +19,12 @@ const entry=(id,date,mood,note,created_at)=>({
 const payload={
  schema:'mood-insight-backup',version:1,exported_at:new Date(now).toISOString(),
  entries:[
-  entry('e2e-restore-yesterday',yesterday,4,'E2E_RESTORED_ENTRY_CHECK',now-86_400_000),
+  entry('e2e-restore-older',restoreDay,4,'E2E_RESTORED_ENTRY_CHECK',now-61*86_400_000),
   entry('e2e-restore-today',today,1,'E2E_SHOULD_NOT_OVERWRITE_LOCAL_ENTRY',now)
  ],
  sessions:[{
-  id:'e2e-restore-session',activity_id:'walk',day:yesterday,
-  created_at:now-86_400_000,helpful:1,duration_seconds:120,mood_before:3,mood_after:4
+  id:'e2e-restore-session',activity_id:'walk',day:restoreDay,
+  created_at:now-61*86_400_000,helpful:1,duration_seconds:120,mood_before:3,mood_after:4
  }],
  preferences:{focus:'calm',max_minutes:5,weekly_checkins:4,weekly_activities:3}
 };
