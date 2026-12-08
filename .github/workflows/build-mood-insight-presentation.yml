@@ -1,0 +1,44 @@
+name: Build Mood Insight AI presentation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'presentations/build_assets.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build-presentation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install document libraries
+        run: python -m pip install --upgrade python-pptx python-docx Pillow requests
+      - name: Generate presentation and speech
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ASSET_DIR: ${{ github.workspace }}/presentations/.build-assets
+          OUTPUT_DIR: ${{ github.workspace }}/presentations
+        run: python presentations/build_assets.py
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add presentations/Mood_Insight_AI_Thesis_Progress_Presentation.pptx presentations/Mood_Insight_AI_Presentation_Speech.docx
+          if git diff --cached --quiet; then
+            echo "No generated-file changes to commit."
+          else
+            git commit -m "Add Mood Insight AI thesis presentation and speech"
+            git push
+          fi
