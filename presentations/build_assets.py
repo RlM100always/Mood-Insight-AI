@@ -1,7 +1,7 @@
 # Reproducible Mood Insight AI presentation builder.
 # On GitHub Actions, screenshot inputs are downloaded from the exact recorded workflow artifacts.
 from pathlib import Path
-import os, requests, zipfile
+import os, re, requests, zipfile
 from io import BytesIO
 
 asset_dir = Path(os.environ.get("ASSET_DIR", "/mnt/data/mood_insight_build"))
