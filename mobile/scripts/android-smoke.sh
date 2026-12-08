@@ -157,7 +157,8 @@ for node in root.iter():
         continue
     resource_id=node.attrib.get('resource-id','').lower()
     content_desc=node.attrib.get('content-desc','').strip().lower()
-    if needle not in resource_id and needle != content_desc:
+    field_text=node.attrib.get('text','').strip().lower()
+    if needle not in resource_id and needle not in content_desc and needle not in field_text:
         continue
     bounds=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',node.attrib.get('bounds',''))
     if bounds:
@@ -192,7 +193,10 @@ find_and_tap(){
 find_edit_text(){
   local label="$1"
   local coords
-  for attempt in 1 2 3 4; do
+  # The backup card sits well below the top of the privacy screen.
+  # Reset first, then scroll down until the requested EditText is visible.
+  scroll_to_top
+  for attempt in 1 2 3 4 5 6 7 8; do
     if coords=$(tap_edit_text "$label" 2>> "$DIAG"); then
       local x y
       read -r x y <<< "$coords"
@@ -201,7 +205,7 @@ find_edit_text(){
       return 0
     fi
     adb shell input swipe 470 1500 470 630 450 || true
-    sleep 2
+    sleep 1
   done
   echo "Editable field not found after scrolling: $label" >&2
   return 1
@@ -209,7 +213,7 @@ find_edit_text(){
 
 enter_backup_passphrase(){
   local value="$1"
-  find_edit_text "Backup passphrase input"
+  find_edit_text "Enter a strong passphrase"
   adb shell input text "$value"
   sleep 1
   adb shell input keyevent 4 || true
@@ -352,36 +356,32 @@ echo "ANDROID FEATURE E2E PASS: save, dialog dismiss, encrypted restart persiste
 # This exercises the actual app's personal insight UI; it is never participant data.
 find_and_tap "Today tab"
 scroll_to_top
-if capture && grep -Fq "Load synthetic QA history" window.xml; then
-  find_and_tap "Load synthetic QA history"
-  wait_for_text "Synthetic QA history loaded"
-  find_and_tap "OK"
-  sleep 2
-  scroll_to_top
-  adb exec-out screencap -p > android-today.png
-  echo "PASS: 60 consecutive synthetic QA records loaded through the app's test-only control"
-  find_and_tap "Journal tab"
-  scroll_to_top
-  wait_for_text "Your story, your words"
-  adb exec-out screencap -p > android-journal.png
-  find_and_tap "Patterns tab"
-  scroll_to_top
-  wait_for_text "A picture of your patterns"
-  wait_for_text_while_scrolling "Personal learning experiment"
-  adb exec-out screencap -p > android-patterns.png
-  echo "PASS: on-device patterns and personal-model screen rendered from synthetic QA history"
-  find_and_tap "Activities tab"
-  scroll_to_top
-  wait_for_text "Small actions, real choices"
-  wait_for_text_while_scrolling "Three suggestions for right now"
-  adb exec-out screencap -p > android-activities.png
-  find_and_tap "Progress tab"
-  scroll_to_top
-  wait_for_text "Your wellbeing journey"
-  adb exec-out screencap -p > android-progress.png
-else
-  echo "INFO: test-only synthetic history control is not enabled in this build"
-fi
+find_and_tap "Load synthetic QA history"
+wait_for_text "Synthetic QA history loaded"
+find_and_tap "OK"
+sleep 2
+scroll_to_top
+adb exec-out screencap -p > android-today.png
+echo "PASS: 60 consecutive synthetic QA records loaded through the app's test-only control"
+find_and_tap "Journal tab"
+scroll_to_top
+wait_for_text "Your story, your words"
+adb exec-out screencap -p > android-journal.png
+find_and_tap "Patterns tab"
+scroll_to_top
+wait_for_text "A picture of your patterns"
+wait_for_text_while_scrolling "Personal learning experiment"
+adb exec-out screencap -p > android-patterns.png
+echo "PASS: on-device patterns and personal-model screen rendered from synthetic QA history"
+find_and_tap "Activities tab"
+scroll_to_top
+wait_for_text "Small actions, real choices"
+wait_for_text_while_scrolling "Three suggestions for right now"
+adb exec-out screencap -p > android-activities.png
+find_and_tap "Progress tab"
+scroll_to_top
+wait_for_text "Your wellbeing journey"
+adb exec-out screencap -p > android-progress.png
 find_and_tap "Privacy tab"
 scroll_to_top
 wait_for_text_while_scrolling "Your data. Your choice."
@@ -408,7 +408,7 @@ find_edit_text "Backup passphrase input"
 adb shell input text "$BACKUP_PASSPHRASE"
 sleep 1
 adb shell input keyevent 4 || true
-find_edit_text "Confirm backup passphrase input"
+find_edit_text "Repeat passphrase for export"
 adb shell input text "$BACKUP_PASSPHRASE"
 sleep 1
 adb shell input keyevent 4 || true
