@@ -176,7 +176,7 @@ export default function App() {
         const sleepHours = [5, 8, 7, 6][i % 4];
         const movementMinutes = [10, 40, 20, 5][i % 4];
         const stressLevel = [5, 2, 1, 4][i % 4];
-        const mood: MoodScore = i === 0 ? 3 : previousStress >= 4 ? 1 : previousSleep >= 8 ? 5 : 3;
+        const mood = (i === 0 ? 3 : previousStress >= 4 ? 1 : previousSleep >= 8 ? 5 : 3) as MoodScore;
         await saveEntry({
           day: localDay(date), mood, sleep_hours: sleepHours, exercise_min: movementMinutes,
           stress: stressLevel, energy: 3, sleep_quality: 3, context_tags: 'Study',
