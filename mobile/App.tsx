@@ -290,12 +290,6 @@ export default function App() {
         </Card> : null}
         {tab==='Today'? <>
           <Heading kicker="Daily check-in" title="How are you feeling?" description="There is no right answer. Take a moment for yourself."/>
-          {E2E_SEED_ENABLED ? <Card tint={C.peach}>
-            <Text style={s.kicker}>TEST BUILD ONLY</Text>
-            <Primary label={saving?'Loading synthetic QA history…':'Load synthetic QA history'}
-              action={()=>void seedSyntheticQaHistory()} disabled={saving}/>
-            <Text style={s.footnote}>Synthetic QA records only. Do not use this fixture as participant evidence.</Text>
-          </Card> : null}
           <Card tint={C.teal}><Text style={s.kicker}>YOUR WEEK SO FAR</Text>
             <View style={s.statRow}>
               <View><Text style={s.statNum}>{weekSummary.averageMood===null?'–':weekSummary.averageMood.toFixed(1)}</Text><Text style={s.statLabel}>7-day avg mood</Text></View>
@@ -351,6 +345,12 @@ export default function App() {
             <Primary label="Find local emotional support" action={()=>void Linking.openURL('https://findahelpline.com/en').catch(()=>Alert.alert('Support page unavailable','Please contact local emergency services or someone you trust if you need urgent help.'))}/>
             <Text style={s.footnote}>The directory lets you look for support options by country. Check the service’s own page for its current hours and eligibility.</Text>
           </Card>
+                    {E2E_SEED_ENABLED ? <Card tint={C.peach}>
+            <Text style={s.kicker}>TEST BUILD ONLY</Text>
+            <Primary label={saving?'Loading synthetic QA history…':'Load synthetic QA history'}
+              action={()=>void seedSyntheticQaHistory()} disabled={saving}/>
+            <Text style={s.footnote}>Synthetic QA records only. Do not use this fixture as participant evidence.</Text>
+          </Card> : null}
         </>:null}
 
         {tab==='Patterns'?<>
