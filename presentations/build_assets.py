@@ -241,7 +241,7 @@ add_text(s,5.25,6.25,4.00,.38,"A non-clinical wellbeing companion",18,TEAL,True,
 
 # 3. Background and motivation
 s=new_slide(3,"Why this project?","The problem described in the proposal",True)
-add_text(s,.70,1.40,8.60,.52,"Many mood apps track feelings but still offer generic advice.",24,WHITE,True)
+add_text(s,.70,1.40,8.60,.52,"Many mood apps track feelings but still offer generic advice.",24,NAVY,True)
 metrics=[("35%","retained for two weeks"),("12%","daily active users"),("22%","found advice helpful")]
 for i,(v,lbl) in enumerate(metrics):
     x=.72+i*3.05
@@ -473,7 +473,7 @@ rows=[
 ]
 for i,(label,start,duration) in enumerate(rows):
     y=1.95+i*.66
-    add_text(s,.70,y,2.32,.42,label,18,WHITE,True)
+    add_text(s,.70,y,2.32,.42,label,18,NAVY,True)
     add_rect(s,x0,y+.04,5.55,.30,"35525B",True)
     add_rect(s,x0+start*colw,y+.04,duration*colw-.08,.30,TEAL if i%2==0 else "8BBEAF",True)
 add_rect(s,.72,6.20,8.56,.54,"244C52",True)
