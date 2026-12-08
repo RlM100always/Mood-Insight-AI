@@ -55,13 +55,13 @@ test('Android smoke exercises encrypted backup export, restore and failure cases
 });
 
 
-test('synthetic QA history is available only in a test-configured build',()=>{
+test('presentation screenshots are captured before QA records are created',()=>{
+  const script=readFileSync(new URL('../scripts/android-smoke.sh',import.meta.url),'utf8');
   const app=readFileSync(new URL('../App.tsx',import.meta.url),'utf8');
-  const config=readFileSync(new URL('../app.json',import.meta.url),'utf8');
-  assert.ok(app.includes('E2E_SEED_ENABLED'));
-  assert.ok(app.includes('Load synthetic QA history'));
-  assert.ok(app.includes('SYNTHETIC QA RECORD'));
-  assert.ok(config.includes('"e2eSeed": false'));
+  assert.ok(!app.includes('Load synthetic QA history'));
+  assert.ok(!app.includes('seedSyntheticQaHistory'));
+  assert.ok(script.indexOf('android-patterns.png') < script.indexOf('find_and_tap "Okay"'));
+  assert.ok(script.includes('Needs at least 30 consecutive day-to-day pairs'));
 });
 test('Android backup E2E targets the actual password edit fields',()=>{
   const script=readFileSync(new URL('../scripts/android-smoke.sh',import.meta.url),'utf8');
