@@ -59,9 +59,9 @@ export function BackupRestore({refresh}:Props){
   <Text style={st.title}>Encrypted backup & restore</Text>
   <Text style={st.body}>Portable passphrase-protected backup using AES-256-GCM. It includes check-ins, journal, activity feedback and preferences. Nothing is uploaded to a server.</Text>
   <Text style={st.label}>BACKUP PASSPHRASE · 12+ CHARACTERS</Text>
-  <TextInput accessibilityLabel="Backup passphrase" value={passphrase} onChangeText={setPassphrase} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="Enter a strong passphrase" placeholderTextColor={colors.sub} style={{backgroundColor:colors.bg,color:colors.ink,padding:12,borderRadius:10}}/>
+  <TextInput testID="backup-passphrase-input" accessibilityLabel="Backup passphrase input" value={passphrase} onChangeText={setPassphrase} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="Enter a strong passphrase" placeholderTextColor={colors.sub} style={{backgroundColor:colors.bg,color:colors.ink,padding:12,borderRadius:10}}/>
   <Text style={st.label}>CONFIRM PASSPHRASE FOR EXPORT</Text>
-  <TextInput accessibilityLabel="Confirm backup passphrase" value={confirm} onChangeText={setConfirm} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="Repeat passphrase for export" placeholderTextColor={colors.sub} style={{backgroundColor:colors.bg,color:colors.ink,padding:12,borderRadius:10}}/>
+  <TextInput testID="backup-passphrase-confirm-input" accessibilityLabel="Confirm backup passphrase input" value={confirm} onChangeText={setConfirm} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="Repeat passphrase for export" placeholderTextColor={colors.sub} style={{backgroundColor:colors.bg,color:colors.ink,padding:12,borderRadius:10}}/>
   <Action text={busy?'Preparing…':'Export encrypted backup'} onPress={()=>void exportNow()}/>
   {backupUri?<Action text="Share encrypted backup" onPress={()=>void shareBackup()}/>:null}
   <Action text={busy?'Working…':'Choose backup file to restore'} onPress={()=>void chooseRestore()}/>
