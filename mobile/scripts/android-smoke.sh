@@ -213,7 +213,7 @@ find_edit_text(){
 
 enter_backup_passphrase(){
   local value="$1"
-  find_edit_text "Enter a strong passphrase"
+  find_edit_text "Backup passphrase input"
   adb shell input text "$value"
   sleep 1
   adb shell input keyevent 4 || true
@@ -408,7 +408,7 @@ find_edit_text "Backup passphrase input"
 adb shell input text "$BACKUP_PASSPHRASE"
 sleep 1
 adb shell input keyevent 4 || true
-find_edit_text "Repeat passphrase for export"
+find_edit_text "Confirm backup passphrase input"
 adb shell input text "$BACKUP_PASSPHRASE"
 sleep 1
 adb shell input keyevent 4 || true
