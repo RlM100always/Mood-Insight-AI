@@ -68,6 +68,6 @@ test('Android backup E2E targets the actual password edit fields',()=>{
   const backupUi=readFileSync(new URL('../src/ui/BackupRestore.tsx',import.meta.url),'utf8');
   assert.ok(backupUi.includes('testID="backup-passphrase-input"'));
   assert.ok(backupUi.includes('testID="backup-passphrase-confirm-input"'));
-  assert.ok(script.includes('find_edit_text "Backup passphrase input"'));
-  assert.ok(script.includes('find_edit_text "Confirm backup passphrase input"'));
+  assert.ok(script.includes('find_edit_text "Enter a strong passphrase"'));
+  assert.ok(script.includes('find_edit_text "Repeat passphrase for export"'));
 });
