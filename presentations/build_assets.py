@@ -531,7 +531,6 @@ references = [
 "Breiman, L. (2001). ‘Random forests’. Machine Learning, 45(1), pp. 5–32.",
 "Doshi-Velez, F. and Kim, B. (2017). ‘Towards a rigorous science of interpretable machine learning’. arXiv:1702.08608.",
 "Graham, S. et al. (2019). ‘Artificial intelligence for mental health and mental illnesses: an overview’. Current Psychiatry Reports, 21(11), p. 116.",
-"Jordon, J. et al. (2022). ‘Synthetic data – what, why and how?’. arXiv:2205.03257.",
 "Lundberg, S.M. and Lee, S.-I. (2017). ‘A unified approach to interpreting model predictions’. Advances in Neural Information Processing Systems, 30, pp. 4765–4774.",
 "McMahan, B. et al. (2017). ‘Communication-efficient learning of deep networks from decentralized data’. Proceedings of AISTATS, 54, pp. 1273–1282.",
 "Mohr, D.C., Zhang, M. and Schueller, S.M. (2017). ‘Personal sensing: understanding mental health using ubiquitous sensors and machine learning’. Annual Review of Clinical Psychology, 13, pp. 23–47.",
@@ -584,7 +583,7 @@ doc.add_page_break()
 
 # Short presenter guidance
 doc.add_heading("Before presenting", level=1)
-p=doc.add_paragraph("Replace the student, registration number and supervisor fields on the title slide. The screenshots are genuine Android/iOS simulator or emulator captures from the repository's automated test artifacts. The Android screenshots use synthetic quality-assurance records, not real participant data.")
+p=doc.add_paragraph("Replace the student, registration number and supervisor fields on the title slide. The screenshots are genuine Android/iOS simulator or emulator captures from the repository's automated test artifacts. They show genuine empty-state screens captured before any QA records were entered. They contain no participant data and are not model results.")
 p=doc.add_paragraph("Keep the distinction between implemented software and planned research clear. The proposal's beta engagement figures are background figures cited in the proposal. No real-participant model accuracy, macro-F1 score, user-study result or clinical benefit has been established.")
 doc.add_page_break()
 
