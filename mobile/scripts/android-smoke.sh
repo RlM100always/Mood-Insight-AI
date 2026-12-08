@@ -357,6 +357,7 @@ if capture && grep -Fq "Load synthetic QA history" window.xml; then
   wait_for_text "Synthetic QA history loaded"
   find_and_tap "OK"
   sleep 2
+  scroll_to_top
   adb exec-out screencap -p > android-today.png
   echo "PASS: 60 consecutive synthetic QA records loaded through the app's test-only control"
   find_and_tap "Journal tab"
@@ -369,6 +370,15 @@ if capture && grep -Fq "Load synthetic QA history" window.xml; then
   wait_for_text_while_scrolling "Personal learning experiment"
   adb exec-out screencap -p > android-patterns.png
   echo "PASS: on-device patterns and personal-model screen rendered from synthetic QA history"
+  find_and_tap "Activities tab"
+  scroll_to_top
+  wait_for_text "Small actions, real choices"
+  wait_for_text_while_scrolling "Three suggestions for right now"
+  adb exec-out screencap -p > android-activities.png
+  find_and_tap "Progress tab"
+  scroll_to_top
+  wait_for_text "Your wellbeing journey"
+  adb exec-out screencap -p > android-progress.png
 else
   echo "INFO: test-only synthetic history control is not enabled in this build"
 fi
