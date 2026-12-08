@@ -26,6 +26,25 @@ jobs:
           java-version: '17'
       - run: npm ci --no-audit --no-fund
       - run: npx expo prebuild --platform android --no-install --non-interactive
+      - name: Use the installed JDK instead of resolving Foojay during CI
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/settings.gradle")
+          text = path.read_text()
+          updated, count = re.subn(
+              r'^\\s*id\\(["\\']org\\.gradle\\.toolchains\\.foojay-resolver-convention["\\']\\)\\s+version\\s+["\\']1\\.0\\.0["\\']\\s*\\n',
+              '',
+              text,
+              flags=re.MULTILINE
+          )
+          if count:
+              path.write_text(updated)
+              print("Removed the optional Foojay toolchain resolver; CI already has JDK 17.")
+          else:
+              print("Foojay resolver line not present; leaving generated settings.gradle unchanged.")
+          PY
       - name: Configure stable private signing when available
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
