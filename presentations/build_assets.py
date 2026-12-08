@@ -250,7 +250,7 @@ for i,(v,lbl) in enumerate(metrics):
     add_text(s,x+.18,3.47,2.35,.70,lbl,18,INK,False,align=PP_ALIGN.CENTER)
 add_rect(s,.72,4.88,8.58,.90,"244C52",True)
 add_text(s,.95,5.02,8.10,.62,"These are Mood Buster beta figures cited in the proposal — not results measured by this thesis prototype.",18,WHITE,False,align=PP_ALIGN.CENTER)
-add_text(s,.80,6.08,8.30,.50,"Research motivation: personal relevance, understandable explanations and privacy.",20,"E0EFEA",True,align=PP_ALIGN.CENTER)
+add_text(s,.80,6.08,8.30,.50,"Research motivation: personal relevance, understandable explanations and privacy.",20,TEAL,True,align=PP_ALIGN.CENTER)
 
 # 4. Research questions and gap
 s=new_slide(4,"Research questions & gap","What the study is trying to find out")
@@ -357,7 +357,7 @@ add_text(s,5.40,1.78,3.64,.40,"CURRENT ON-DEVICE EXPERIMENT",18,TEAL,True,align=
 add_text(s,5.42,2.32,3.60,.86,"Personal softmax\nLogistic Regression",21,NAVY,True,align=PP_ALIGN.CENTER)
 add_text(s,5.42,3.37,3.60,.70,"30 eligible consecutive-day pairs\nChronological holdout",18,INK,False,align=PP_ALIGN.CENTER)
 add_text(s,5.40,4.22,3.62,1.15,"Compared with majority baseline.\nEstimate is hidden if baseline wins.",18,INK,True,align=PP_ALIGN.CENTER)
-add_text(s,.86,6.20,8.20,.42,"No real-participant accuracy or macro-F1 result is available yet.",19,"E8F1EC",True,align=PP_ALIGN.CENTER)
+add_text(s,.86,6.20,8.20,.42,"No real-participant accuracy or macro-F1 result is available yet.",19,TEAL,True,align=PP_ALIGN.CENTER)
 
 # 10. Explainability and recommendations
 s=new_slide(10,"Explainability & activity recommendations","The output should be understandable and actionable")
@@ -462,7 +462,7 @@ s=new_slide(17,"Next steps & proposed timeline","Proposal schedule • December 
 months=["DEC","JAN","FEB","MAR","APR","MAY"]
 x0=3.15; colw=.94
 for j,m in enumerate(months):
-    add_text(s,x0+j*colw,1.47,colw-.06,.34,m,18,MINT,True,align=PP_ALIGN.CENTER)
+    add_text(s,x0+j*colw,1.47,colw-.06,.34,m,18,TEAL,True,align=PP_ALIGN.CENTER)
 rows=[
     ("Literature / ethics",0,1),
     ("Consent + data",0,2),
@@ -496,7 +496,7 @@ for i,(n,h,d) in enumerate(conclusions):
 add_rect(s,.72,4.35,8.56,1.52,"244C52",True)
 add_text(s,.98,4.48,8.02,.35,"THE CENTRAL QUESTION",18,MINT,True,align=PP_ALIGN.CENTER)
 add_text(s,.98,4.92,8.02,.78,"Can private, interpretable personal insights make wellbeing recommendations more useful?",22,WHITE,True,align=PP_ALIGN.CENTER)
-add_text(s,.88,6.05,8.20,.72,"Selected sources: Mohr et al. (2017)  •  Graham et al. (2019)  •  Rudin (2019)\nDoshi-Velez & Kim (2017)  •  Pedregosa et al. (2011)",18,"DDEBE5",False,align=PP_ALIGN.CENTER)
+add_text(s,.88,6.05,8.20,.72,"Selected sources: Mohr et al. (2017)  •  Graham et al. (2019)  •  Rudin (2019)\nDoshi-Velez & Kim (2017)  •  Pedregosa et al. (2011)",18,MUTED,False,align=PP_ALIGN.CENTER)
 
 # Metadata and save
 prs.core_properties.title="Mood Insight AI — Thesis Progress Presentation"
