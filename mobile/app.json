@@ -38,7 +38,8 @@
       ]
     ],
     "extra": {
-      "appPurpose": "private-offline-wellbeing"
+      "appPurpose": "private-offline-wellbeing",
+      "e2eSeed": false
     },
     "updates": {
       "enabled": false
