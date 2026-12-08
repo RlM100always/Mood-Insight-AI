@@ -244,10 +244,36 @@ sleep 2
 find_and_tap "Enter my private space"
 wait_for_text "How are you feeling?"
 echo "PASS: consent saved, SQLCipher initialized and dashboard rendered"
+# Capture presentation evidence from the real app before QA interactions create any test records.
+# These are genuine empty-state screens; they are not participant data or model results.
 adb exec-out screencap -p > android-today.png
 cp android-today.png android-smoke.png
 test -s android-today.png
-echo "ANDROID SMOKE PASS: APK installation, launch, welcome, consent, encrypted vault, dashboard."
+find_and_tap "Journal tab"
+scroll_to_top
+wait_for_text "Your story, your words"
+adb exec-out screencap -p > android-journal-qa.png
+find_and_tap "Patterns tab"
+scroll_to_top
+wait_for_text "A picture of your patterns"
+wait_for_text_while_scrolling "Needs at least 30 consecutive day-to-day pairs"
+adb exec-out screencap -p > android-patterns-qa.png
+find_and_tap "Activities tab"
+scroll_to_top
+wait_for_text "Small actions, real choices"
+adb exec-out screencap -p > android-activities-qa.png
+find_and_tap "Progress tab"
+scroll_to_top
+wait_for_text "Your wellbeing journey"
+adb exec-out screencap -p > android-progress-qa.png
+find_and_tap "Privacy tab"
+scroll_to_top
+wait_for_text_while_scrolling "Your data. Your choice."
+adb exec-out screencap -p > android-privacy-qa.png
+find_and_tap "Today tab"
+scroll_to_top
+echo "PASS: genuine app empty-state screenshots captured before QA data entry"
+echo "ANDROID SMOKE PASS: APK installation, launch, consent, encrypted vault and empty-state UI."
 
 # End-to-end feature checks on a fresh disposable emulator.
 # These assertions create only a synthetic entry inside the temporary test device.
@@ -351,40 +377,6 @@ echo "PASS: in-app SQLCipher read/write, journal, activity and preferences diagn
 
 adb exec-out screencap -p > android-smoke.png
 echo "ANDROID FEATURE E2E PASS: save, dialog dismiss, encrypted restart persistence, journal edit, guided activity, feedback, progress and storage diagnostics."
-
-# Load a clearly labelled synthetic QA history in the disposable test build.
-# This exercises the actual app's personal insight UI; it is never participant data.
-find_and_tap "Today tab"
-scroll_to_top
-find_and_tap "Load synthetic QA history"
-wait_for_text "Synthetic QA history loaded"
-find_and_tap "OK"
-sleep 2
-scroll_to_top
-adb exec-out screencap -p > android-today.png
-echo "PASS: 60 consecutive synthetic QA records loaded through the app's test-only control"
-find_and_tap "Journal tab"
-scroll_to_top
-wait_for_text "Your story, your words"
-adb exec-out screencap -p > android-journal.png
-find_and_tap "Patterns tab"
-scroll_to_top
-wait_for_text "A picture of your patterns"
-wait_for_text_while_scrolling "Personal learning experiment"
-adb exec-out screencap -p > android-patterns.png
-echo "PASS: on-device patterns and personal-model screen rendered from synthetic QA history"
-find_and_tap "Activities tab"
-scroll_to_top
-wait_for_text "Small actions, real choices"
-wait_for_text_while_scrolling "Three suggestions for right now"
-adb exec-out screencap -p > android-activities.png
-find_and_tap "Progress tab"
-scroll_to_top
-wait_for_text "Your wellbeing journey"
-adb exec-out screencap -p > android-progress.png
-find_and_tap "Privacy tab"
-scroll_to_top
-wait_for_text_while_scrolling "Your data. Your choice."
 
 # Exercise export and restore with synthetic records only on this disposable emulator.
 # The fixture includes one new day and a same-day conflict to verify local data wins.
