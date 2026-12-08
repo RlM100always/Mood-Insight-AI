@@ -9,7 +9,7 @@ asset_dir.mkdir(parents=True, exist_ok=True)
 required_assets = [
     "android-today.png", "android-activities.png", "android-journal.png",
     "android-patterns.png", "android-progress.png", "android-privacy.png",
-    "android-backup-export.png", "ios-smoke.png"
+    "ios-smoke.png"
 ]
 if not all((asset_dir / name).exists() for name in required_assets):
     token = os.environ.get("GITHUB_TOKEN")
@@ -157,16 +157,17 @@ def add_bullets(slide,x,y,w,h,items,size=20,color=INK,bullet_color=None,gap=9):
         r.font.name=FONT; r.font.size=Pt(size); r.font.color.rgb=rgb(color)
     return box
 
-def add_title(slide,title,kicker, dark=False):
-    c=WHITE if dark else NAVY
+HEADER_COLORS=["17263D","2F625B","214A46","5D567F","35525B","315B69"]
+
+def add_title(slide,title,kicker,dark=False,slide_no=1):
+    header=HEADER_COLORS[(slide_no-1)%len(HEADER_COLORS)]
+    add_rect(slide,0,0,10,1.22,header,False)
     if kicker:
-        add_text(slide,.58,.20,8.7,.28,kicker.upper(),18, MINT if dark else TEAL,True,valign=MSO_ANCHOR.MIDDLE)
-    add_text(slide,.55,.50,8.95,.70,title,32,c,True,valign=MSO_ANCHOR.MIDDLE)
+        add_text(slide,.62,.12,8.70,.25,kicker.upper(),12,"D9EEE7",True,valign=MSO_ANCHOR.MIDDLE)
+    add_text(slide,.60,.43,8.85,.68,title,32,WHITE,True,valign=MSO_ANCHOR.MIDDLE)
 
 def add_footer(slide,n,dark=False):
-    col="D8E6E1" if dark else "65756F"
-
-    add_text(slide,9.05,7.03,.40,.32,f"{n:02d}",18,col,True,align=PP_ALIGN.RIGHT)
+    add_text(slide,9.05,7.03,.40,.32,f"{n:02d}",18,"65756F",True,align=PP_ALIGN.RIGHT)
 
 def add_pill(slide,x,y,w,text,fill=TEAL,color=WHITE,size=15):
     add_rect(slide,x,y,w,.42,fill,True)
@@ -184,18 +185,7 @@ def add_arrow(slide,x1,y1,x2,y2,color=TEAL,width=2):
     line.line.end_arrowhead=True
     return line
 
-# Build slide backgrounds
-bg_specs=[
-    (NAVY,"244B54","78A99A"), (CREAM,"EAF3EE","83B7A7"), (DARK_TEAL,"183E45","9CCFC1"),
-    (LAV,"E7E0F2","9D91C2"), (CREAM,"E7F0EB","8BB9A8"), (NAVY,"243F55","6DAA9B"),
-    (MINT,"CDE6DE","7BAFA2"), (CREAM,"F2F4EF","A0B7AD"), (NAVY,"1E3D50","8DBDAF"),
-    (MINT,"E2F0EA","9CC9BB"), (LAV,"E4DCF1","9C8DC2"), (MINT,"D4EAE2","7CAFA1"),
-    (NAVY,"213E4B","85B9A8"), (CREAM,"F0F3EE","9ABBAE"), (LAV,"E6E1F0","A89BC7"),
-    (DARK_TEAL,"183E45","9BC8B9"), (NAVY,"1E3D50","83B7A8"), (NAVY,"203F4C","9BC9B8")
-]
-bg_paths=[]
-for i,(c1,c2,ac) in enumerate(bg_specs,1):
-    p=ROOT/f"bg_{i:02d}.jpg"; make_gradient(p,c1,c2,ac,i); bg_paths.append(p)
+# All slides use a clean white canvas with a coloured title band.
 
 prs=Presentation()
 # Clear the 8 placeholder slides while retaining the supplied 4:3 page size and theme
@@ -211,23 +201,27 @@ SW,SH=prs.slide_width,prs.slide_height
 
 def new_slide(n,title,kicker,dark=False):
     s=prs.slides.add_slide(blank)
-    set_bg(s,bg_paths[n-1],SW,SH)
-    add_title(s,title,kicker,dark)
+    add_rect(s,0,0,10,7.5,WHITE,False)
+    add_title(s,title,kicker,dark,n)
     add_footer(s,n,dark)
     return s
 
 # 1. Title
-s=prs.slides.add_slide(blank); set_bg(s,bg_paths[0],SW,SH)
-add_pill(s,.65,.58,2.55,"CPS6001  •  THESIS PROGRESS",TEAL,WHITE,18)
-add_text(s,.65,1.48,6.25,1.45,"MOOD\nINSIGHT AI",42,WHITE,True,valign=MSO_ANCHOR.MIDDLE)
-add_text(s,.70,3.25,6.15,1.15,"An explainable, privacy-preserving system for personal mood patterns and wellbeing activity recommendations",22,"DDEFE8",False,valign=MSO_ANCHOR.TOP)
-add_rect(s,.70,5.12,5.75,1.08,"244C52",True)
-add_text(s,.92,5.20,5.30,.92,"Student: [Insert name]   •   Reg. No.: [Insert]\nSupervisor: [Insert]   •   December 2026",18,WHITE,False)
-add_circle(s,7.38,1.35,1.45,"D9EEE7")
-add_circle(s,8.05,2.25,1.05,"9CCFC1")
-add_circle(s,7.35,3.18,1.75,"EEE7F8")
-add_text(s,7.03,5.28,2.35,.70,"NOTICE  •  UNDERSTAND  •  ACT",18,WHITE,True,align=PP_ALIGN.CENTER)
-add_footer(s,1,True)
+s=prs.slides.add_slide(blank)
+add_rect(s,0,0,10,7.5,WHITE,False)
+add_rect(s,0,0,10,1.22,NAVY,False)
+add_text(s,.62,.14,8.70,.25,"CPS6001  •  THESIS PROGRESS",12,"D9EEE7",True)
+add_text(s,.60,.45,8.85,.66,"Mood Insight AI",32,WHITE,True)
+add_text(s,.72,1.78,8.40,.88,"An explainable, privacy-preserving app for personal mood patterns and wellbeing activity recommendations.",24,NAVY,True,valign=MSO_ANCHOR.TOP)
+add_rect(s,.72,3.05,8.55,1.48,"F1F5F3",True,line=LINE)
+add_text(s,.98,3.28,8.05,.92,"Student: [Insert name]   •   Registration: [Insert]\nSupervisor: [Insert]   •   December 2026",20,INK,False,align=PP_ALIGN.CENTER)
+add_rect(s,.72,5.02,2.60,.92,TEAL,True)
+add_text(s,.90,5.16,2.24,.60,"TRACK",20,WHITE,True,align=PP_ALIGN.CENTER)
+add_rect(s,3.70,5.02,2.60,.92,"5D567F",True)
+add_text(s,3.88,5.16,2.24,.60,"UNDERSTAND",20,WHITE,True,align=PP_ALIGN.CENTER)
+add_rect(s,6.68,5.02,2.60,.92,"35525B",True)
+add_text(s,6.86,5.16,2.24,.60,"TAKE ACTION",20,WHITE,True,align=PP_ALIGN.CENTER)
+add_footer(s,1)
 
 # 2. Overview
 s=new_slide(2,"Project overview","A personal mood insight and activity support tool")
@@ -369,8 +363,8 @@ add_text(s,.86,6.20,8.20,.42,"No real-participant accuracy or macro-F1 result is
 s=new_slide(10,"Explainability & activity recommendations","The output should be understandable and actionable")
 add_rect(s,.68,1.52,3.96,4.75,NAVY,True)
 add_text(s,.96,1.84,3.40,.44,"PERSONAL PATTERN",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,1.00,2.48,3.30,1.28,"“Your mood is often lower after shorter sleep.”",24,WHITE,True,align=PP_ALIGN.CENTER)
-add_text(s,1.00,4.12,3.30,1.45,"A pattern from recorded entries — not proof of cause and not a diagnosis.",18,"DCE9E4",False,align=PP_ALIGN.CENTER)
+add_text(s,1.00,2.48,3.30,1.28,"No personal pattern is shown without enough recorded entries.",22,WHITE,True,align=PP_ALIGN.CENTER)
+add_text(s,1.00,4.12,3.30,1.45,"The app avoids filling gaps or presenting unsupported claims.",18,"DCE9E4",False,align=PP_ALIGN.CENTER)
 # right recommendations
 recs=[("01","10-minute breathing reset","Easy  •  10 min"),
       ("02","Short walk outside","Easy  •  15 min"),
@@ -385,48 +379,49 @@ for i,(n,h,d) in enumerate(recs):
 add_text(s,5.18,6.04,4.02,.34,"22 activity blueprints • feedback-aware ranking",18,TEAL,True,align=PP_ALIGN.CENTER)
 
 # 11. App screen - Today
-s=new_slide(11,"Prototype: daily check-in","Real Android emulator capture")
-add_text(s,.72,1.62,5.60,.60,"A simple entry point for daily self-reflection.",24,NAVY,True)
+s=new_slide(11,"Prototype: daily check-in","Actual Android app • empty state")
+add_text(s,.72,1.62,5.60,.60,"The real app screen before any test record is entered.",22,NAVY,True)
 add_bullets(s,.82,2.52,5.45,2.90,[
-    "Mood rating with optional sleep, movement and stress.",
-    "A week-to-date summary and a small next step.",
-    "Local-first by default; no account is required."
-],21,INK,gap=14)
+    "Mood check-in with optional sleep, movement and stress.",
+    "No user history is present in this capture.",
+    "No participant result or model prediction is claimed."
+],20,INK,gap=14)
 add_rect(s,.80,5.74,5.30,.65,TEAL,True)
-add_text(s,1.02,5.80,4.86,.50,"Screenshot uses synthetic QA data",18,WHITE,True,align=PP_ALIGN.CENTER)
-add_screenshot(s,ROOT/"android-today.png",6.72,1.46,2.55,4.55,"Android emulator • 6 Dec 2026")
+add_text(s,1.02,5.80,4.86,.50,"Genuine app UI • no generated records",18,WHITE,True,align=PP_ALIGN.CENTER)
+add_screenshot(s,ROOT/"android-today.png",6.72,1.46,2.55,4.55,"Android emulator • empty state")
 
 # 12. Activities and journal
-s=new_slide(12,"Prototype: activities & journal","Two working parts of the mobile workflow")
-add_screenshot(s,ROOT/"android-activities.png",.72,1.56,2.42,4.28,"Activities • emulator QA")
-add_screenshot(s,ROOT/"android-journal.png",3.38,1.56,2.42,4.28,"Journal • emulator QA")
+s=new_slide(12,"Prototype: activities & journal","Actual app screens • no participant records")
+add_screenshot(s,ROOT/"android-activities.png",.72,1.56,2.42,4.28,"Activities • app UI")
+add_screenshot(s,ROOT/"android-journal.png",3.38,1.56,2.42,4.28,"Journal • empty state")
 add_rect(s,6.10,1.60,3.18,4.30,NAVY,True)
 add_text(s,6.38,1.88,2.64,.44,"ACTIVITIES",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,6.36,2.42,2.68,1.15,"Situation-aware suggestions, guided steps, timers and feedback.",19,WHITE,True,align=PP_ALIGN.CENTER)
+add_text(s,6.36,2.42,2.68,1.15,"Focus-based activity options, guided steps, timers and feedback.",19,WHITE,True,align=PP_ALIGN.CENTER)
 add_text(s,6.38,3.88,2.64,.44,"JOURNAL",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,6.36,4.40,2.68,1.18,"Search and filter by mood, context and notes; edit or delete entries.",18,WHITE,False,align=PP_ALIGN.CENTER)
+add_text(s,6.36,4.40,2.68,1.18,"Private entries can be searched, filtered, edited or removed.",18,WHITE,False,align=PP_ALIGN.CENTER)
 
 # 13. Insights and progress
-s=new_slide(13,"Prototype: insights & progress","Summaries use recorded entries only",True)
-add_screenshot(s,ROOT/"android-patterns.png",.72,1.56,2.42,4.28,"Patterns • emulator QA")
-add_screenshot(s,ROOT/"android-progress.png",3.38,1.56,2.42,4.28,"Progress • emulator QA")
+s=new_slide(13,"Prototype: insights & progress","Actual app screens • insufficient history")
+add_screenshot(s,ROOT/"android-patterns.png",.72,1.56,2.42,4.28,"Patterns • no history")
+add_screenshot(s,ROOT/"android-progress.png",3.38,1.56,2.42,4.28,"Progress • no history")
 add_rect(s,6.10,1.60,3.18,4.30,WHITE,True,line=LINE)
 add_text(s,6.36,1.86,2.68,.44,"PERSONAL INSIGHTS",18,TEAL,True,align=PP_ALIGN.CENTER)
-add_text(s,6.34,2.40,2.72,1.12,"7 / 30 / 90-day views, mood distribution, calendar and weekday patterns.",18,NAVY,True,align=PP_ALIGN.CENTER)
-add_text(s,6.36,3.82,2.68,.44,"PROGRESS",18,TEAL,True,align=PP_ALIGN.CENTER)
-add_text(s,6.34,4.36,2.72,1.20,"Weekly goals, check-in consistency and activity feedback.",18,NAVY,False,align=PP_ALIGN.CENTER)
-add_text(s,6.25,6.08,2.92,.34,"Descriptive — not causal",18,MINT,True,align=PP_ALIGN.CENTER)
+add_text(s,6.34,2.40,2.72,1.12,"The app requires sufficient real entries before showing personal comparisons.",18,NAVY,True,align=PP_ALIGN.CENTER)
+add_text(s,6.36,3.82,2.68,.44,"PERSONAL MODEL",18,TEAL,True,align=PP_ALIGN.CENTER)
+add_text(s,6.34,4.36,2.72,1.20,"At least 30 consecutive day-to-day pairs. No estimate appears before that threshold.",18,NAVY,False,align=PP_ALIGN.CENTER)
+add_text(s,6.25,6.08,2.92,.34,"No fabricated prediction",18,TEAL,True,align=PP_ALIGN.CENTER)
 
 # 14. Privacy and optional backend
 s=new_slide(14,"Privacy, security & optional backend","What stays on the phone — and what requires consent")
-add_screenshot(s,ROOT/"android-privacy.png",.70,1.55,2.35,4.18,"Privacy screen • emulator QA")
-add_screenshot(s,ROOT/"android-backup-export.png",3.25,1.55,2.35,4.18,"Encrypted backup • emulator QA")
-add_rect(s,5.95,1.58,3.35,4.45,"244C52",True)
-add_text(s,6.20,1.82,2.85,.42,"LOCAL PROTECTION",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,6.18,2.30,2.90,1.05,"SQLCipher AES-256\nKey in SecureStore / Keychain",18,WHITE,True,align=PP_ALIGN.CENTER)
-add_text(s,6.20,3.52,2.85,.42,"OPTIONAL BACKUP",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,6.18,3.98,2.90,.90,"PBKDF2-SHA256 + AES-256-GCM",18,WHITE,True,align=PP_ALIGN.CENTER)
-add_text(s,6.16,5.04,2.94,.72,"Flask bridge is off by default. Only a user-selected numerical check-in can be sent after consent.",18,"DDEBE5",False,align=PP_ALIGN.CENTER)
+add_screenshot(s,ROOT/"android-privacy.png",.70,1.55,2.55,4.45,"Privacy controls • actual app")
+add_rect(s,3.60,1.58,2.55,4.45,"F1F5F3",True,line=LINE)
+add_text(s,3.84,1.82,2.08,.42,"LOCAL STORAGE",18,TEAL,True,align=PP_ALIGN.CENTER)
+add_text(s,3.82,2.30,2.10,1.05,"SQLCipher AES-256\nKey in SecureStore / Keychain",18,NAVY,True,align=PP_ALIGN.CENTER)
+add_text(s,3.84,3.52,2.08,.42,"ENCRYPTED BACKUP",18,TEAL,True,align=PP_ALIGN.CENTER)
+add_text(s,3.82,3.98,2.10,.90,"PBKDF2-SHA256 + AES-256-GCM",18,NAVY,True,align=PP_ALIGN.CENTER)
+add_rect(s,6.45,1.58,2.85,4.45,"244C52",True)
+add_text(s,6.70,1.82,2.35,.42,"OPTIONAL BRIDGE",18,MINT,True,align=PP_ALIGN.CENTER)
+add_text(s,6.68,2.42,2.40,2.55,"Off by default.\n\nA user must enable it and approve each numerical check-in. Journal notes and context tags remain local.",18,WHITE,False,align=PP_ALIGN.CENTER)
 
 # 15. Progress and verification
 s=new_slide(15,"Progress & verification","GitHub Actions evidence • main branch • 6 Dec 2026")
