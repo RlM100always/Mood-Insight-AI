@@ -23,7 +23,6 @@ import {BackupRestore} from './src/ui/BackupRestore';
 import {evaluatePersonalMood} from './src/ml/personal';
 import appConfig from './app.json';
 
-const E2E_SEED_ENABLED = appConfig.expo.extra?.e2eSeed === true;
 
 const C = {
   ink: '#19263A', muted: '#637183', bg: '#F6F7F4', white: '#FFFFFF',
@@ -162,41 +161,6 @@ export default function App() {
     } catch (cause) {handleError(cause);}
     finally {setSaving(false);}
   };
-  const seedSyntheticQaHistory = async () => {
-    if (!E2E_SEED_ENABLED || saving) return;
-    setSaving(true);
-    try {
-      const today = new Date();
-      today.setHours(12, 0, 0, 0);
-      let previousSleep = 0;
-      let previousStress = 0;
-      for (let i = 0; i < 60; i++) {
-        const date = new Date(today);
-        date.setDate(today.getDate() - 59 + i);
-        const sleepHours = [5, 8, 7, 6][i % 4];
-        const movementMinutes = [10, 40, 20, 5][i % 4];
-        const stressLevel = [5, 2, 1, 4][i % 4] as MoodScore;
-        const mood = (i === 0 ? 3 : previousStress >= 4 ? 1 : previousSleep >= 8 ? 5 : 3) as MoodScore;
-        await saveEntry({
-          day: localDay(date), mood, sleep_hours: sleepHours, exercise_min: movementMinutes,
-          stress: stressLevel, energy: 3, sleep_quality: 3, context_tags: 'Study',
-          note: 'SYNTHETIC QA RECORD — generated only for emulator verification.',
-          sleep_recorded: 1, exercise_recorded: 1, stress_recorded: 1,
-          energy_recorded: 1, sleep_quality_recorded: 1
-        });
-        previousSleep = sleepHours;
-        previousStress = stressLevel;
-      }
-      await refresh();
-      Alert.alert('Synthetic QA history loaded',
-        '60 consecutive synthetic records were loaded on this disposable emulator. This is not participant data.');
-    } catch (cause) {
-      handleError(cause);
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const edit = (entry: Entry) => {
     fillEntry(entry);navigateTab('Today');
   };
@@ -345,12 +309,6 @@ export default function App() {
             <Primary label="Find local emotional support" action={()=>void Linking.openURL('https://findahelpline.com/en').catch(()=>Alert.alert('Support page unavailable','Please contact local emergency services or someone you trust if you need urgent help.'))}/>
             <Text style={s.footnote}>The directory lets you look for support options by country. Check the service’s own page for its current hours and eligibility.</Text>
           </Card>
-                    {E2E_SEED_ENABLED ? <Card tint={C.peach}>
-            <Text style={s.kicker}>TEST BUILD ONLY</Text>
-            <Primary label={saving?'Loading synthetic QA history…':'Load synthetic QA history'}
-              action={()=>void seedSyntheticQaHistory()} disabled={saving}/>
-            <Text style={s.footnote}>Synthetic QA records only. Do not use this fixture as participant evidence.</Text>
-          </Card> : null}
         </>:null}
 
         {tab==='Patterns'?<>
