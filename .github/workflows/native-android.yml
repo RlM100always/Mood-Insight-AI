@@ -42,7 +42,7 @@ jobs:
           path = Path("app.json")
           config = json.loads(path.read_text())
           config.setdefault("expo", {}).setdefault("extra", {})["e2eSeed"] = True
-          path.write_text(json.dumps(config, indent=2) + "\\n")
+          path.write_text(json.dumps(config, indent=2) + "\n")
           PY
       - name: Build native release APK
         env:
