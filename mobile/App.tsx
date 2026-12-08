@@ -175,7 +175,7 @@ export default function App() {
         date.setDate(today.getDate() - 59 + i);
         const sleepHours = [5, 8, 7, 6][i % 4];
         const movementMinutes = [10, 40, 20, 5][i % 4];
-        const stressLevel = [5, 2, 1, 4][i % 4];
+        const stressLevel = [5, 2, 1, 4][i % 4] as MoodScore;
         const mood = (i === 0 ? 3 : previousStress >= 4 ? 1 : previousSleep >= 8 ? 5 : 3) as MoodScore;
         await saveEntry({
           day: localDay(date), mood, sleep_hours: sleepHours, exercise_min: movementMinutes,
