@@ -60,7 +60,7 @@ test('presentation screenshots are captured before QA records are created',()=>{
   const app=readFileSync(new URL('../App.tsx',import.meta.url),'utf8');
   assert.ok(!app.includes('Load synthetic QA history'));
   assert.ok(!app.includes('seedSyntheticQaHistory'));
-  assert.ok(script.indexOf('android-patterns.png') < script.indexOf('find_and_tap "Okay"'));
+  assert.ok(script.indexOf('android-patterns.png') < script.indexOf('# End-to-end feature checks on a fresh disposable emulator.'));
   assert.ok(script.includes('Needs at least 30 consecutive day-to-day pairs'));
 });
 test('Android backup E2E targets the actual password edit fields',()=>{
