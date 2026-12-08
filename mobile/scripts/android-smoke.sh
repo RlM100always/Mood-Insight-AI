@@ -209,7 +209,7 @@ find_edit_text(){
 
 enter_backup_passphrase(){
   local value="$1"
-  find_edit_text "backup-passphrase-input"
+  find_edit_text "Backup passphrase input"
   adb shell input text "$value"
   sleep 1
   adb shell input keyevent 4 || true
@@ -394,11 +394,11 @@ for attempt in $(seq 1 10); do
 done
 grep -Fq 'Choose backup file to restore' window.xml || { echo "FAILED: encrypted backup restore control not visible after scrolling" >&2; exit 1; }
 
-find_edit_text "backup-passphrase-input"
+find_edit_text "Backup passphrase input"
 adb shell input text "$BACKUP_PASSPHRASE"
 sleep 1
 adb shell input keyevent 4 || true
-find_edit_text "backup-passphrase-confirm-input"
+find_edit_text "Confirm backup passphrase input"
 adb shell input text "$BACKUP_PASSPHRASE"
 sleep 1
 adb shell input keyevent 4 || true
