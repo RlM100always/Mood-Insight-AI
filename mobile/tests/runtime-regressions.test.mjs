@@ -53,3 +53,21 @@ test('Android smoke exercises encrypted backup export, restore and failure cases
   assert.ok(script.includes('E2E_RESTORED_ENTRY_CHECK'));
   assert.ok(fixture.includes('encryptBackup(payload,passphrase)'));
 });
+
+
+test('synthetic QA history is available only in a test-configured build',()=>{
+  const app=readFileSync(new URL('../App.tsx',import.meta.url),'utf8');
+  const config=readFileSync(new URL('../app.json',import.meta.url),'utf8');
+  assert.ok(app.includes('E2E_SEED_ENABLED'));
+  assert.ok(app.includes('Load synthetic QA history'));
+  assert.ok(app.includes('SYNTHETIC QA RECORD'));
+  assert.ok(config.includes('"e2eSeed": false'));
+});
+test('Android backup E2E targets the actual password edit fields',()=>{
+  const script=readFileSync(new URL('../scripts/android-smoke.sh',import.meta.url),'utf8');
+  const backupUi=readFileSync(new URL('../src/ui/BackupRestore.tsx',import.meta.url),'utf8');
+  assert.ok(backupUi.includes('testID="backup-passphrase-input"'));
+  assert.ok(backupUi.includes('testID="backup-passphrase-confirm-input"'));
+  assert.ok(script.includes('find_edit_text "backup-passphrase-input"'));
+  assert.ok(script.includes('find_edit_text "backup-passphrase-confirm-input"'));
+});
