@@ -252,24 +252,24 @@ test -s android-today.png
 find_and_tap "Journal tab"
 scroll_to_top
 wait_for_text "Your story, your words"
-adb exec-out screencap -p > android-journal-qa.png
+adb exec-out screencap -p > android-journal.png
 find_and_tap "Patterns tab"
 scroll_to_top
 wait_for_text "A picture of your patterns"
 wait_for_text_while_scrolling "Needs at least 30 consecutive day-to-day pairs"
-adb exec-out screencap -p > android-patterns-qa.png
+adb exec-out screencap -p > android-patterns.png
 find_and_tap "Activities tab"
 scroll_to_top
 wait_for_text "Small actions, real choices"
-adb exec-out screencap -p > android-activities-qa.png
+adb exec-out screencap -p > android-activities.png
 find_and_tap "Progress tab"
 scroll_to_top
 wait_for_text "Your wellbeing journey"
-adb exec-out screencap -p > android-progress-qa.png
+adb exec-out screencap -p > android-progress.png
 find_and_tap "Privacy tab"
 scroll_to_top
 wait_for_text_while_scrolling "Your data. Your choice."
-adb exec-out screencap -p > android-privacy-qa.png
+adb exec-out screencap -p > android-privacy.png
 find_and_tap "Today tab"
 scroll_to_top
 echo "PASS: genuine app empty-state screenshots captured before QA data entry"
@@ -305,7 +305,7 @@ fi
 echo "PASS: journal navigation and saved entry rendered"
 adb shell input swipe 490 1500 490 650 400 || true
 sleep 2
-adb exec-out screencap -p > android-journal.png
+adb exec-out screencap -p > android-journal-qa.png
 
 find_and_tap "Edit"
 wait_for_text "How are you feeling?"
@@ -330,7 +330,7 @@ find_and_tap "Patterns tab"
 scroll_to_top
 wait_for_text "A picture of your patterns"
 wait_for_text "Personal learning experiment"
-adb exec-out screencap -p > android-patterns.png
+adb exec-out screencap -p > android-patterns-qa.png
 echo "PASS: Patterns screen rendered"
 
 # Exercise a real guided activity and feedback workflow.
@@ -343,7 +343,7 @@ for attempt in 1 2 3; do
 done
 wait_for_text "Small actions, real choices"
 wait_for_text_while_scrolling "Three suggestions for right now"
-adb exec-out screencap -p > android-activities.png
+adb exec-out screencap -p > android-activities-qa.png
 find_and_tap "See guided steps"
 wait_for_text "A simple step-by-step guide"
 find_and_tap "I completed or tried this"
@@ -357,7 +357,7 @@ echo "PASS: activity feedback control accepted a tap"
 find_and_tap "Progress tab"
 scroll_to_top
 wait_for_text_while_scrolling "Your wellbeing journey"
-adb exec-out screencap -p > android-progress.png
+adb exec-out screencap -p > android-progress-qa.png
 echo "PASS: Progress screen and activity goals rendered"
 
 find_and_tap "Privacy tab"
@@ -372,7 +372,7 @@ for attempt in $(seq 1 8); do
   sleep 3
 done
 grep -Fq 'PASS:' window.xml || { echo "FAILED: local database health check did not report PASS" >&2; exit 1; }
-adb exec-out screencap -p > android-privacy.png
+adb exec-out screencap -p > android-privacy-qa.png
 echo "PASS: in-app SQLCipher read/write, journal, activity and preferences diagnostics"
 
 adb exec-out screencap -p > android-smoke.png
