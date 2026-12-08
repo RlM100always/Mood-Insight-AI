@@ -145,6 +145,30 @@ raise SystemExit('Accessibility label not visible: '+needle)
 PY
 }
 
+tap_edit_text(){
+  local needle="$1"
+  capture || { echo "Could not capture hierarchy for edit field" >&2; return 1; }
+  python3 - "$needle" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+needle=sys.argv[1].strip().lower()
+root=ET.parse('window.xml').getroot()
+for node in root.iter():
+    if node.attrib.get('class') != 'android.widget.EditText':
+        continue
+    resource_id=node.attrib.get('resource-id','').lower()
+    content_desc=node.attrib.get('content-desc','').strip().lower()
+    if needle not in resource_id and needle != content_desc:
+        continue
+    bounds=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',node.attrib.get('bounds',''))
+    if bounds:
+        x1,y1,x2,y2=map(int,bounds.groups())
+        if x2>x1 and y2>y1:
+            print(f'{(x1+x2)//2} {(y1+y2)//2}')
+            sys.exit(0)
+raise SystemExit('Editable field not visible: '+needle)
+PY
+}
+
 wait_for_text "Your space, your pace."
 echo "PASS: React Native welcome UI rendered"
 find_and_tap(){
@@ -165,10 +189,29 @@ find_and_tap(){
   return 1
 }
 
+find_edit_text(){
+  local label="$1"
+  local coords
+  for attempt in 1 2 3 4; do
+    if coords=$(tap_edit_text "$label" 2>> "$DIAG"); then
+      local x y
+      read -r x y <<< "$coords"
+      adb shell input tap "$x" "$y"
+      sleep 1
+      return 0
+    fi
+    adb shell input swipe 470 1500 470 630 450 || true
+    sleep 2
+  done
+  echo "Editable field not found after scrolling: $label" >&2
+  return 1
+}
+
 enter_backup_passphrase(){
   local value="$1"
-  find_and_tap "Backup passphrase"
+  find_edit_text "backup-passphrase-input"
   adb shell input text "$value"
+  sleep 1
   adb shell input keyevent 4 || true
   sleep 1
 }
@@ -305,6 +348,34 @@ echo "PASS: in-app SQLCipher read/write, journal, activity and preferences diagn
 adb exec-out screencap -p > android-smoke.png
 echo "ANDROID FEATURE E2E PASS: save, dialog dismiss, encrypted restart persistence, journal edit, guided activity, feedback, progress and storage diagnostics."
 
+# Load a clearly labelled synthetic QA history in the disposable test build.
+# This exercises the actual app's personal insight UI; it is never participant data.
+find_and_tap "Today tab"
+scroll_to_top
+if capture && grep -Fq "Load synthetic QA history" window.xml; then
+  find_and_tap "Load synthetic QA history"
+  wait_for_text "Synthetic QA history loaded"
+  find_and_tap "OK"
+  sleep 2
+  adb exec-out screencap -p > android-today.png
+  echo "PASS: 60 consecutive synthetic QA records loaded through the app's test-only control"
+  find_and_tap "Journal tab"
+  scroll_to_top
+  wait_for_text "Your story, your words"
+  adb exec-out screencap -p > android-journal.png
+  find_and_tap "Patterns tab"
+  scroll_to_top
+  wait_for_text "A picture of your patterns"
+  wait_for_text_while_scrolling "Personal learning experiment"
+  adb exec-out screencap -p > android-patterns.png
+  echo "PASS: on-device patterns and personal-model screen rendered from synthetic QA history"
+else
+  echo "INFO: test-only synthetic history control is not enabled in this build"
+fi
+find_and_tap "Privacy tab"
+scroll_to_top
+wait_for_text_while_scrolling "Your data. Your choice."
+
 # Exercise export and restore with synthetic records only on this disposable emulator.
 # The fixture includes one new day and a same-day conflict to verify local data wins.
 BACKUP_PASSPHRASE='MoodInsightE2EBackupPassphrase2026'
@@ -323,11 +394,13 @@ for attempt in $(seq 1 10); do
 done
 grep -Fq 'Choose backup file to restore' window.xml || { echo "FAILED: encrypted backup restore control not visible after scrolling" >&2; exit 1; }
 
-find_and_tap "Backup passphrase"
+find_edit_text "backup-passphrase-input"
 adb shell input text "$BACKUP_PASSPHRASE"
+sleep 1
 adb shell input keyevent 4 || true
-find_and_tap "Confirm backup passphrase"
+find_edit_text "backup-passphrase-confirm-input"
 adb shell input text "$BACKUP_PASSPHRASE"
+sleep 1
 adb shell input keyevent 4 || true
 find_and_tap "Export encrypted backup"
 wait_for_text_while_scrolling "Encrypted backup prepared"
