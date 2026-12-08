@@ -441,6 +441,7 @@ if grep -Fq 'E2E_SHOULD_NOT_OVERWRITE_LOCAL_ENTRY' window.xml; then
   echo "FAILED: restore overwrote the existing same-day local journal entry" >&2
   exit 1
 fi
+find_and_tap "All history"
 wait_for_text_while_scrolling "E2E_RESTORED_ENTRY_CHECK"
 echo "PASS: restored journal record is readable after decrypting on-device"
 
@@ -455,5 +456,6 @@ find_and_tap "OK"
 sleep 2
 find_and_tap "Journal tab"
 scroll_to_top
+find_and_tap "All history"
 wait_for_text_while_scrolling "E2E_RESTORED_ENTRY_CHECK"
 echo "PASS: corrupted encrypted backup rejected and existing restored data remained"
