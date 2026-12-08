@@ -33,6 +33,17 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: bash scripts/configure-android-signing.sh
+      - name: Enable synthetic fixture only for this disposable QA build
+        if: contains(github.event.head_commit.message, '[qa-only]')
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("app.json")
+          config = json.loads(path.read_text())
+          config.setdefault("expo", {}).setdefault("extra", {})["e2eSeed"] = True
+          path.write_text(json.dumps(config, indent=2) + "\\n")
+          PY
       - name: Build native release APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
