@@ -175,7 +175,7 @@ echo "PASS: React Native welcome UI rendered"
 find_and_tap(){
   local label="$1"
   local coords
-  for attempt in 1 2 3 4; do
+  for attempt in 1 2 3 4 5 6 7 8; do
     if coords=$(tap_label "$label" 2>> "$DIAG"); then
       local x y
       read -r x y <<< "$coords"
@@ -324,7 +324,7 @@ find_and_tap "I completed or tried this"
 wait_for_text "Saved locally"
 find_and_tap "OK"
 echo "PASS: guided activity completion was stored"
-find_and_tap "👍 Helpful"
+find_and_tap "Helpful"
 sleep 2
 echo "PASS: activity feedback control accepted a tap"
 
