@@ -34,7 +34,7 @@ jobs:
           path = Path("android/settings.gradle")
           text = path.read_text()
           updated, count = re.subn(
-              r'^\\s*id\\(["\\']org\\.gradle\\.toolchains\\.foojay-resolver-convention["\\']\\)\\s+version\\s+["\\']1\\.0\\.0["\\']\\s*\\n',
+              r'^\s*id\(["\']org\.gradle\.toolchains\.foojay-resolver-convention["\']\)\s+version\s+["\']1\.0\.0["\']\s*\n',
               '',
               text,
               flags=re.MULTILINE
