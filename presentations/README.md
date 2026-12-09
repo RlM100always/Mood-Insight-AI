@@ -32,4 +32,4 @@ In PowerPoint Slide Show mode, click the section buttons on slide 2 to jump to s
 
 Technology marks are from [Devicon v2.17.0](https://github.com/devicons/devicon). The SQLite mark denotes the database technology family, not a SQLCipher brand mark.
 
-Before submission, fill in student name, registration number and supervisor details. Australian cohort approval, the planned participant study, explanation evaluation and full release acceptance remain incomplete. Do not describe the external benchmark as a validated Australian or production model.
+Cover details: Dihan Hossain Rudro; student number 2410356; supervisor Reza moasei (as supplied). Australian cohort approval, the planned participant study, explanation evaluation and full release acceptance remain incomplete. Do not describe the external benchmark as a validated Australian or production model.
