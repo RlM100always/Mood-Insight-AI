@@ -8,8 +8,7 @@ asset_dir = Path(os.environ.get("ASSET_DIR", "/mnt/data/mood_insight_build"))
 asset_dir.mkdir(parents=True, exist_ok=True)
 required_assets = [
     "android-today.png", "android-activities.png", "android-journal.png",
-    "android-patterns.png", "android-progress.png", "android-privacy.png",
-    "ios-smoke.png"
+    "android-patterns.png", "android-progress.png", "android-privacy.png"
 ]
 if not all((asset_dir / name).exists() for name in required_assets):
     token = os.environ.get("GITHUB_TOKEN")
@@ -18,8 +17,7 @@ if not all((asset_dir / name).exists() for name in required_assets):
         raise RuntimeError("Screenshot assets are missing and GITHUB_TOKEN is not available.")
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
     artifacts = [
-        (16007163761, "android-emulator-diagnostics"),
-        (16007625413, "ios-simulator-screenshot")
+        (16200459289, "android-emulator-diagnostics")
     ]
     for artifact_id, artifact_name in artifacts:
         url = f"https://api.github.com/repos/{repo}/actions/artifacts/{artifact_id}/zip"
@@ -176,7 +174,11 @@ def add_pill(slide,x,y,w,text,fill=TEAL,color=WHITE,size=15):
 def add_screenshot(slide,path,x,y,w,h,caption,dark=False):
     # White frame and a small caption; screenshot itself is unaltered
     add_rect(slide,x-.06,y-.06,w+.12,h+.12,WHITE,True,line="DCE5E1")
-    slide.shapes.add_picture(str(path), Inches(x), Inches(y), width=Inches(w), height=Inches(h))
+    with Image.open(path) as im:
+        iw, ih = im.size
+    scale=min(w/iw,h/ih)
+    pw,ph=iw*scale,ih*scale
+    slide.shapes.add_picture(str(path), Inches(x+(w-pw)/2), Inches(y+(h-ph)/2), width=Inches(pw), height=Inches(ph))
     add_text(slide,x-.04,y+h+.08,w+.08,.52,caption,18,MUTED,False,align=PP_ALIGN.CENTER)
 
 def add_arrow(slide,x1,y1,x2,y2,color=TEAL,width=2):
@@ -240,16 +242,16 @@ for i,(num,head,desc) in enumerate(steps):
 add_text(s,5.25,6.25,4.00,.38,"A non-clinical wellbeing companion",18,TEAL,True,align=PP_ALIGN.CENTER)
 
 # 3. Background and motivation
-s=new_slide(3,"Why this project?","The problem described in the proposal",True)
+s=new_slide(3,"Why this project?","Australian Bureau of Statistics • 2020–2022",True)
 add_text(s,.70,1.40,8.60,.52,"Many mood apps track feelings but still offer generic advice.",24,NAVY,True)
-metrics=[("35%","retained for two weeks"),("12%","daily active users"),("22%","found advice helpful")]
+metrics=[("42.9%","Lifetime mental disorder"),("21.5%","12-month mental disorder"),("17.2%","12-month anxiety disorder")]
 for i,(v,lbl) in enumerate(metrics):
     x=.72+i*3.05
-    add_rect(s,x,2.30,2.72,2.15,WHITE,True)
+    add_rect(s,x,2.30,2.72,2.15,"F1F5F3",True,line=LINE)
     add_text(s,x+.12,2.55,2.48,.80,v,38,TEAL,True,align=PP_ALIGN.CENTER)
     add_text(s,x+.18,3.47,2.35,.70,lbl,18,INK,False,align=PP_ALIGN.CENTER)
 add_rect(s,.72,4.88,8.58,.90,"244C52",True)
-add_text(s,.95,5.02,8.10,.62,"These are Mood Buster beta figures cited in the proposal — not results measured by this thesis prototype.",18,WHITE,False,align=PP_ALIGN.CENTER)
+add_text(s,.95,5.02,8.10,.62,"ABS (2023): Australians aged 16–85. Population statistics, not results from Mood Insight AI.",18,WHITE,False,align=PP_ALIGN.CENTER)
 add_text(s,.80,6.08,8.30,.50,"Research motivation: personal relevance, understandable explanations and privacy.",20,TEAL,True,align=PP_ALIGN.CENTER)
 
 # 4. Research questions and gap
@@ -366,9 +368,9 @@ add_text(s,.96,1.84,3.40,.44,"PERSONAL PATTERN",18,MINT,True,align=PP_ALIGN.CENT
 add_text(s,1.00,2.48,3.30,1.28,"No personal pattern is shown without enough recorded entries.",22,WHITE,True,align=PP_ALIGN.CENTER)
 add_text(s,1.00,4.12,3.30,1.45,"The app avoids filling gaps or presenting unsupported claims.",18,"DCE9E4",False,align=PP_ALIGN.CENTER)
 # right recommendations
-recs=[("01","10-minute breathing reset","Easy  •  10 min"),
-      ("02","Short walk outside","Easy  •  15 min"),
-      ("03","Write one journal note","Easy  •  10 min")]
+recs=[("01","Select a focus","User choice"),
+      ("02","Rank activities","Time and preferences"),
+      ("03","Record feedback","Local activity history")]
 for i,(n,h,d) in enumerate(recs):
     y=1.72+i*1.40
     add_rect(s,5.05,y,4.24,1.13,WHITE,True,line=LINE)
@@ -424,17 +426,17 @@ add_text(s,6.70,1.82,2.35,.42,"OPTIONAL BRIDGE",18,MINT,True,align=PP_ALIGN.CENT
 add_text(s,6.68,2.42,2.40,2.55,"Off by default.\n\nA user must enable it and approve each numerical check-in. Journal notes and context tags remain local.",18,WHITE,False,align=PP_ALIGN.CENTER)
 
 # 15. Progress and verification
-s=new_slide(15,"Progress & verification","GitHub Actions evidence • main branch • 6 Dec 2026")
+s=new_slide(15,"Progress & verification","GitHub Actions evidence • 8 December 2026")
 statuses=[
     ("PASS","React Native checks","Typecheck, unit tests and Android bundle export"),
     ("PASS","CodeQL","Automated security analysis completed"),
-    ("PASS / FAIL","Android build / E2E","APK built; emulator flow failed at backup file-picker step"),
-    ("PASS / ISSUE","iOS simulator","Build and launch job passed; screenshot shows SQLCipher entitlement error"),
-    ("FAIL","Dependency audit","High-severity transitive npm advisories remain")
+    ("PASS","Android build / E2E","APK, check-in, persistence, backup restore and rejection tests"),
+    ("PARTIAL","iOS simulator","Build and launch passed on 52eeaa84; newer run cancelled"),
+    ("OPEN","Dependency audit","Earlier audit failed; remediation not verified")
 ]
 for i,(stt,head,desc) in enumerate(statuses):
     y=1.48+i*.92
-    col=TEAL if stt=="PASS" else (GOLD if stt.startswith("PASS /") else CORAL)
+    col=TEAL if stt=="PASS" else "9C651E"
     add_rect(s,.70,y,1.48,.66,col,True)
     add_text(s,.76,y+.05,1.36,.54,stt,18,WHITE,True,align=PP_ALIGN.CENTER)
     add_text(s,2.38,y+.01,2.52,.34,head,18,NAVY,True)
@@ -442,20 +444,19 @@ for i,(stt,head,desc) in enumerate(statuses):
 add_text(s,.88,6.22,8.20,.42,"Automated checks are useful evidence; they do not replace physical-device testing or independent review.",18,TEAL,True,align=PP_ALIGN.CENTER)
 
 # 16. Challenges and limitations
-s=new_slide(16,"Challenges & current limitations","Open items before research validation",True)
-# show iOS actual error screenshot
-add_screenshot(s,ROOT/"ios-smoke.png",.72,1.55,2.48,4.52,"iOS simulator capture • runtime issue",True)
+s=new_slide(16,"Challenges & current limitations","Outstanding work before research validation")
 cards=[
-    ("DATA","No approved daily mood dataset is available."),
-    ("PLATFORM","iOS secure vault issue; Android restore test needs repair."),
-    ("SECURITY","Dependency audit and stable signing remain open."),
-    ("EVIDENCE","No participant study, real-data score or clinical validation.")
+    ("DATA ACCESS","Approved individual daily mood data is not available."),
+    ("PLATFORM","Android E2E passed; iOS functional testing is incomplete."),
+    ("SECURITY","Dependency remediation and independent review remain."),
+    ("RESEARCH","No real-participant model scores or user-study findings.")
 ]
 for i,(h,d) in enumerate(cards):
-    x=3.52+(i%2)*2.90; y=1.62+(i//2)*2.08
-    add_rect(s,x,y,2.60,1.72,"244C52",True)
-    add_text(s,x+.18,y+.16,2.24,.36,h,18,MINT,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.18,y+.62,2.24,.88,d,18,WHITE,False,align=PP_ALIGN.CENTER)
+    x=.72+(i%2)*4.40; y=1.65+(i//2)*2.30
+    add_rect(s,x,y,4.12,1.95,"F1F5F3",True,line=LINE)
+    add_text(s,x+.20,y+.18,3.72,.43,h,20,TEAL,True,align=PP_ALIGN.CENTER)
+    add_text(s,x+.22,y+.73,3.68,.95,d,20,NAVY,False,align=PP_ALIGN.CENTER)
+add_text(s,.78,6.44,8.45,.43,"Software verification is distinct from research validation.",18,TEAL,True,align=PP_ALIGN.CENTER)
 
 # 17. Next steps and timeline
 s=new_slide(17,"Next steps & proposed timeline","Proposal schedule • December 2026 to May 2027",True)
@@ -477,7 +478,7 @@ for i,(label,start,duration) in enumerate(rows):
     add_rect(s,x0,y+.04,5.55,.30,"35525B",True)
     add_rect(s,x0+start*colw,y+.04,duration*colw-.08,.30,TEAL if i%2==0 else "8BBEAF",True)
 add_rect(s,.72,6.20,8.56,.54,"244C52",True)
-add_text(s,.92,6.22,8.16,.48,"Immediate priorities: fix platform test blockers • obtain ethics/data access • prepare participant evaluation",18,WHITE,True,align=PP_ALIGN.CENTER)
+add_text(s,.92,6.22,8.16,.48,"Next: approved data access, participant evaluation and device checks",18,WHITE,True,align=PP_ALIGN.CENTER)
 
 # 18. Conclusion and selected references
 s=new_slide(18,"Conclusion & discussion","A working prototype — research validation is still ahead",True)
@@ -508,7 +509,7 @@ print("PPTX saved",PPT_OUT,os.path.getsize(PPT_OUT),"slides",len(prs.slides))
 speech = [
 ("Slide 1 — Title", "0:35", """Good morning. Today I am presenting my thesis progress project, Mood Insight AI. The project explores how a mobile wellbeing application can use explainable machine learning to identify personal mood patterns and suggest relevant activities. The main design priorities are personal relevance, understandable recommendations and privacy. I will first explain the research problem and objectives, then show the system architecture and the parts already implemented in the mobile application. I will also separate current software progress from the research work that is still planned. This distinction matters because a working prototype does not, by itself, prove model accuracy or user benefit."""),
 ("Slide 2 — Project overview", "0:55", """Mood Insight AI follows a simple cycle. First, a person records a mood check-in and may add details such as sleep, movement and stress. Second, the application looks for patterns in the entries that the person has actually recorded. Third, it can offer a small set of wellbeing activities with a reason, a difficulty level and an estimated duration. The current mobile app is designed to work locally by default. This means a user can use the main tracking, journal and insight features without creating an account or sending their records to a server. The system is a wellbeing support tool, not a diagnostic application."""),
-("Slide 3 — Background and motivation", "1:05", """The proposal explains that many wellbeing applications collect mood information but still give users general advice. It cites beta figures from the Mood Buster context: 35 per cent of users remained after two weeks, 12 per cent were daily active users, and 22 per cent considered the advice helpful. I am presenting these as figures reported in the proposal, not as results from the current Mood Insight AI build. They help explain why the project is being explored. If an application can recognise a person's own patterns and explain why an activity may fit, the advice may feel more relevant. At the same time, mood records are sensitive, so the design must consider privacy from the beginning."""),
+("Slide 3 — Background and motivation", "1:05", """The project addresses the proposal's concern that generic wellbeing advice may not suit individual needs. For verified Australian context, the National Study of Mental Health and Wellbeing 2020–2022 reports that 42.9 per cent of people aged 16 to 85 had experienced a mental disorder during their lifetime, 21.5 per cent had experienced one in the preceding 12 months, and 17.2 per cent had experienced an anxiety disorder in that period. These figures were published by the Australian Bureau of Statistics in 2023. They describe the population, not users of this application, and cannot train or validate a daily mood model. Our research focuses on personal relevance, understandable recommendations and privacy."""),
 ("Slide 4 — Research questions and gap", "0:55", """The study is guided by two research questions. The first asks how accurately interpretable models can identify personal mood patterns and predict next-day mood using self-reported sleep, exercise and stress information. The proposal also includes a less interpretable neural network as a comparison baseline. The second question asks whether on-device, pattern-based explanations are more helpful and reliable for activity recommendations than generic explanations. The gap identified in the proposal is that technical prediction performance is often discussed separately from explanation usefulness and privacy. This project aims to consider those aspects together. These questions still need to be tested with suitable real participant data and a user evaluation."""),
 ("Slide 5 — Aim and objectives", "0:55", """The overall aim is to build an explainable AI tool that detects personal mood patterns and recommends wellbeing exercises based on those patterns. The proposal sets out five main objectives. First, review research on mood modelling, explainable AI and privacy-preserving systems. Second, collect authentic mood records from volunteers who have given informed consent, subject to ethics approval. Third, engineer features and compare the selected machine-learning models. Fourth, create a recommendation system that returns three activities with a reason, difficulty and duration. Finally, integrate the module into the mobile application and evaluate technical performance and user perception with at least 30 participants. These are research objectives; several still depend on approvals and data access."""),
 ("Slide 6 — Methodology and project scope", "1:00", """The project combines software development with a planned research evaluation. The proposal uses two-week agile development sprints, with a working increment and code review at the end of each sprint. The work is organised around literature and requirements, data preparation, model development, recommendation design, application integration and evaluation. The current codebase uses React Native and Expo for the native mobile application, TypeScript for on-device logic, SQLCipher for encrypted local storage, and an optional Flask service. Python and scikit-learn are used in the separate research model pipeline. GitHub is used for version control and automated checks. A key scope decision is that the optional Flask service is not required for normal offline use."""),
@@ -520,9 +521,9 @@ speech = [
 ("Slide 12 — Prototype: activities and journal", "0:55", """These are genuine screenshots of the Activities and Journal screens from the actual Android app, captured before any QA record was entered. The Activities screen contains focus-based options, guided steps, timers and feedback controls. The Journal screen is in its empty state because no participant records have been added. These screenshots verify that the screens render and can be navigated. They do not represent participant feedback or evidence that an activity improves mental health."""),
 ("Slide 13 — Prototype: insights and progress", "0:55", """These screenshots show the actual Patterns and Progress screens before participant records are added. The Patterns screen correctly reports that the history is not yet sufficient for personal learning. The current on-device model requires at least 30 consecutive day-to-day pairs with the required earlier-day inputs. The Progress screen is also in its empty state. This is a genuine app response to missing history. No prediction, accuracy score or wellbeing improvement is being claimed."""),
 ("Slide 14 — Privacy, security and optional backend", "1:05", """Privacy is a central part of the design. The mobile application stores mood entries and activity records in a SQLCipher-encrypted database using AES-256. The database key is protected through the device's SecureStore or Keychain mechanism. The application does not require an account for local use and does not automatically synchronise journal records to a server. The optional backup feature uses a passphrase-based process with PBKDF2-SHA256 and AES-256-GCM. The optional Flask bridge is separate and requires the user to enable it and explicitly send a numerical check-in. Journal notes and context tags remain local. The repository also contains an administrative console for the optional backend. It is designed around operational metadata and aggregates rather than exposing decrypted journal content. This is an engineering design and still needs independent review."""),
-("Slide 15 — Progress and verification", "1:15", """The repository's latest main-branch checks provide a mixed but useful progress picture. The React Native workflow passed its type check, automated tests and Android bundle export. CodeQL security analysis also passed. The Android release APK build completed, but the Android emulator end-to-end workflow failed during the backup restore file-picker part of the test; the diagnostic log could not find the expected Downloads accessibility label. The iOS simulator workflow completed its build and launch steps, but the captured screen shows a runtime SQLCipher entitlement error. The dependency audit also failed because high-severity transitive npm advisories remain. These results mean the source checks and some build steps are working, but the application is not ready to be described as fully verified or production-ready."""),
-("Slide 16 — Challenges and limitations", "1:05", """The largest research limitation is data access. The repository does not contain an approved individual-level Australian dataset with repeated daily mood, sleep, movement and stress records. ABS data are population aggregates and cannot be used as individual next-day prediction examples. Ethics approval, participant consent and data-custodian permission are still needed before collecting or using suitable records. There are also engineering issues to resolve. The iOS simulator capture shows that the secure SQLCipher setup is not yet working in that environment. The Android automated test needs a reliable backup restore file-picker flow. The dependency audit and stable Android signing are additional release gates. Finally, no physical-device acceptance study, participant evaluation, clinical validation or real-data model score has been completed."""),
-("Slide 17 — Next steps and timeline", "1:00", """The proposal schedules the project from December 2026 to May 2027. The immediate work is to refine the research protocol and ethics application. From December to February, the plan is to secure consented data access and prepare the cleaning pipeline. From January to March, feature engineering and model comparison are planned. The recommendation and explanation engine is scheduled from late February to early April, followed by application integration and security checks through April. The proposal then allows time from mid-April to May for a user study with at least 30 participants, analysis and the final report. In parallel, the current software blockers need attention: the Android backup restore test, the iOS secure database setup, dependency advisories and physical-device checks."""),
+("Slide 15 — Progress and verification", "1:15", """The current verification evidence comes from GitHub Actions on 8 December 2026. The React Native checks passed and CodeQL completed successfully. The Android release APK was built and its signature was verified. The native emulator run 48133411793 passed. It verified application launch, consent, saving a check-in, journal editing, persistence after a full restart, guided activities, feedback controls, progress, storage diagnostics, encrypted backup export and restore, and rejection of wrong passwords and corrupted backups. These are functional software tests using controlled inputs, not real participant research. An earlier iOS build and launch passed on commit 52eeaa84, but the newer iOS run was cancelled and full iOS functional verification remains incomplete. Earlier dependency audit findings also remain open until remediation is verified."""),
+("Slide 16 — Challenges and limitations", "1:05", """The main research limitation is access to an approved individual-level Australian dataset with repeated daily mood, sleep, movement and stress records. Public ABS statistics are population aggregates rather than individual daily observations. The proposal's research evaluation still needs suitable data and documented ethics, consent and data-use permissions. Android functional testing has passed, including backup restore. Full iOS functional and physical-device checks, dependency remediation and independent security review remain open. We do not yet have real-participant model accuracy, user-study findings or evidence of clinical benefit."""),
+("Slide 17 — Next steps and timeline", "1:00", """The proposal schedules the project from December 2026 to May 2027. The immediate work is to refine the research protocol and ethics application. From December to February, the plan is to secure consented data access and prepare the cleaning pipeline. From January to March, feature engineering and model comparison are planned. The recommendation and explanation engine is scheduled from late February to early April, followed by application integration and security checks through April. The proposal then allows time from mid-April to May for a user study with at least 30 participants, analysis and the final report. In parallel, the current software blockers need attention: full iOS functional testing, dependency remediation and physical-device checks."""),
 ("Slide 18 — Conclusion and discussion", "0:45", """To conclude, Mood Insight AI has progressed beyond a concept into a native mobile prototype with mood tracking, personal summaries, activity recommendations, a journal and encrypted local storage. The codebase also contains a separate research pipeline and an optional Flask backend. However, the central research questions remain open. We still need approved participant-level data, a fair model comparison, a user study and complete device and security testing. The main question for discussion is whether private, interpretable personal insights can make wellbeing recommendations more useful without asking users to give up control of sensitive information. Thank you. I welcome your questions.""")
 ]
 
@@ -583,8 +584,8 @@ doc.add_page_break()
 
 # Short presenter guidance
 doc.add_heading("Before presenting", level=1)
-p=doc.add_paragraph("Replace the student, registration number and supervisor fields on the title slide. The screenshots are genuine Android/iOS simulator or emulator captures from the repository's automated test artifacts. They show genuine empty-state screens captured before any QA records were entered. They contain no participant data and are not model results.")
-p=doc.add_paragraph("Keep the distinction between implemented software and planned research clear. The proposal's beta engagement figures are background figures cited in the proposal. No real-participant model accuracy, macro-F1 score, user-study result or clinical benefit has been established.")
+p=doc.add_paragraph("Replace the student, registration number and supervisor fields on the title slide. The screenshots are actual Android emulator captures from run 48133411793, artifact 16200459289, on 8 December 2026. They were captured before QA check-ins were entered. They contain no participant data and are not model results.")
+p=doc.add_paragraph("Keep the distinction between implemented software and planned research clear. The Australian population figures are from the ABS 2020–2022 study, published in 2023. No real-participant model accuracy, macro-F1 score, user-study result or clinical benefit has been established.")
 doc.add_page_break()
 
 for heading, timing, body in speech:
