@@ -233,6 +233,7 @@ def three(s,items):
         card(s,.55+i*3.03,1.65,2.84,4.30,h,d)
 
 def phone(s,name,x,y,w,h,label):
+    h=min(h,4.10)  # Reserve space for captions and lower callout.
     path=ROOT/name
     with Image.open(path) as im:
         iw,ih=im.size
