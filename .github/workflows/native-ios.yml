@@ -8,7 +8,7 @@ on:
 jobs:
   ios-simulator:
     runs-on: macos-15
-    timeout-minutes: 65
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: mobile
@@ -43,11 +43,36 @@ jobs:
           xcrun simctl bootstatus "$sim" -b
           app=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
           test -n "$app"
+          # Ad-hoc signing is restricted to the disposable simulator build.
+          # Never replace SecureStore with plaintext storage or bypass SQLCipher.
+          python3 - <<'PY'
+          import plistlib
+          with open('/tmp/mood-simulator.entitlements','wb') as f:
+              plistlib.dump({'application-identifier':'SIMULATOR.app.moodinsight.mobile',
+                  'keychain-access-groups':['SIMULATOR.app.moodinsight.mobile']},f)
+          PY
+          codesign --force --sign - --entitlements /tmp/mood-simulator.entitlements "$app"
+          codesign -d --entitlements :- "$app"
           xcrun simctl install booted "$app"
           xcrun simctl launch booted app.moodinsight.mobile
           sleep 15
           xcrun simctl io booted screenshot ios-smoke.png
           test -s ios-smoke.png
+      - name: Install Maestro UI test runner
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Verify secure storage, app flows and persistence on iOS
+        run: |
+          mkdir -p ios-evidence
+          maestro test --format junit --output ios-evidence/results.xml --test-output-dir ios-evidence scripts/ios-functional.yaml
+          xcrun simctl io booted screenshot ios-evidence/ios-functional-final.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-functional-evidence
+          path: mobile/ios-evidence/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
