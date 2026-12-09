@@ -1,0 +1,76 @@
+name: Presentation visual QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/presentation-visual-qa.yml'
+      - 'presentations/*.pptx'
+      - 'presentations/*.docx'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install rendering and inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-impress libreoffice-writer poppler-utils fonts-liberation
+          python -m pip install python-pptx python-docx Pillow pymupdf
+      - name: Render every slide and speech page
+        run: |
+          mkdir -p qa/slides qa/speech
+          libreoffice -env:UserInstallation=file:///tmp/lo-presentation --headless --convert-to pdf --outdir qa presentations/*.pptx
+          libreoffice -env:UserInstallation=file:///tmp/lo-speech --headless --convert-to pdf --outdir qa presentations/*.docx
+          pdftoppm -r 140 -png qa/Mood_Insight_AI_Thesis_Progress_Presentation.pdf qa/slides/slide
+          pdftoppm -r 120 -png qa/Mood_Insight_AI_Presentation_Speech.pdf qa/speech/page
+          python - <<'PY'
+          from pathlib import Path
+          from pptx import Presentation
+          from docx import Document
+          from PIL import Image,ImageOps,ImageDraw
+          import fitz,json
+          root=Path('qa')
+          deck=Presentation('presentations/Mood_Insight_AI_Thesis_Progress_Presentation.pptx')
+          slides=sorted((root/'slides').glob('*.png'))
+          speech=sorted((root/'speech').glob('*.png'))
+          assert len(deck.slides)==len(slides)==18
+          assert speech
+          report={'slide_count':len(slides),'speech_page_count':len(speech),'off_slide_shapes':[],'body_runs_under_24pt':[],'missing_font_runs':[]}
+          for i,slide in enumerate(deck.slides,1):
+              for shape in slide.shapes:
+                  if shape.left < 0 or shape.top < 0 or shape.left+shape.width > deck.slide_width+1000 or shape.top+shape.height > deck.slide_height+1000:
+                      report['off_slide_shapes'].append([i,shape.name])
+                  if not shape.has_text_frame: continue
+                  for p in shape.text_frame.paragraphs:
+                      for run in p.runs:
+                          if not run.text.strip(): continue
+                          if run.font.name!='Times New Roman': report['missing_font_runs'].append([i,run.text])
+                          if run.font.size and run.font.size.pt < 24: report['body_runs_under_24pt'].append([i,run.font.size.pt,run.text])
+          for group,files in [('slides',slides),('speech',speech)]:
+              for start in range(0,len(files),6):
+                  batch=files[start:start+6]
+                  canvas=Image.new('RGB',(1200,960),'white')
+                  d=ImageDraw.Draw(canvas)
+                  for k,p in enumerate(batch):
+                      im=Image.open(p).convert('RGB')
+                      im.thumbnail((570,285))
+                      x=(k%2)*600+(600-im.width)//2
+                      y=(k//2)*320+15
+                      canvas.paste(im,(x,y))
+                      d.text((k%2*600+12,(k//2)*320+300),p.stem,fill='black')
+                  canvas.save(root/f'{group}-contact-{start//6+1}.png')
+          (root/'layout-report.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps({k:len(v) if isinstance(v,list) else v for k,v in report.items()}))
+          assert not report['off_slide_shapes'],report['off_slide_shapes']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rendered-presentation-qa
+          path: |
+            qa/
+            presentations/*.pptx
+            presentations/*.docx
