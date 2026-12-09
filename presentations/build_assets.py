@@ -187,7 +187,7 @@ def add_arrow(slide,x1,y1,x2,y2,color=TEAL,width=2):
     line.line.end_arrowhead=True
     return line
 
-# All slides use a clean white canvas with a coloured title band.
+# All slides use an understated black academic layout.
 
 prs=Presentation()
 # Clear the 8 placeholder slides while retaining the supplied 4:3 page size and theme
@@ -201,187 +201,141 @@ prs.slide_height=Inches(7.5)
 blank=prs.slide_layouts[6]
 SW,SH=prs.slide_width,prs.slide_height
 
-# Navy visual system; editable 4:3 slides and genuine app screenshots.
-BG="0F2747"
-PANEL="193B5F"
-PANEL2="153454"
-HEADER="0A1D35"
-BODY="F3F6FA"
-ACCENT="72E0E0"
-GOLD_LIGHT="F1CD87"
-RULE="365774"
-def tx(s,x,y,w,h,t,size=24,color=BODY,bold=False,align=PP_ALIGN.LEFT,valign=MSO_ANCHOR.MIDDLE):
+# Traditional academic presentation: near-black canvas, plain text and real bullets.
+BG="101010"
+HEADER="181818"
+BODY="F2F2F2"
+SECONDARY="C9C9C9"
+ACCENT="E8D2A8"
+from pptx.oxml.xmlchemy import OxmlElement as PptxElement
+def tx(s,x,y,w,h,t,size=26,color=BODY,bold=False,align=PP_ALIGN.LEFT,valign=MSO_ANCHOR.TOP):
     return add_text(s,x,y,w,h,t,size,color,bold,align=align,valign=valign,margin=.035)
-def rect(s,x,y,w,h,color=PANEL):
-    return add_rect(s,x,y,w,h,color,False)
 def new_slide(n,title):
     s=prs.slides.add_slide(blank)
     s.background.fill.solid()
     s.background.fill.fore_color.rgb=rgb(BG)
-    rect(s,0,0,10,1.13,HEADER)
-    rect(s,.0,.0,.12,1.13,ACCENT)
-    tx(s,.52,.14,8.6,.83,title,32,WHITE,True)
-    rect(s,.55,1.24,8.9,.035,ACCENT)
-    rect(s,.55,7.12,8.9,.025,RULE)
-    tx(s,8.6,7.14,.85,.33,f"{n:02d}",24,ACCENT,True,PP_ALIGN.RIGHT)
+    # Only a quiet heading background; no accent bars, borders or decorative boxes.
+    add_rect(s,0,0,10,1.12,HEADER,False)
+    tx(s,.55,.22,8.93,.73,title,32,WHITE,True,valign=MSO_ANCHOR.MIDDLE)
+    tx(s,9.0,7.04,.46,.36,str(n),24,SECONDARY,False,PP_ALIGN.RIGHT)
     return s
-def note(s,t,y=6.4,color=ACCENT):
-    rect(s,.55,y,.075,.53,color)
-    tx(s,.78,y,8.67,.53,t,24,color,True)
-def panel(s,x,y,w,h,head,body):
-    rect(s,x,y,w,h,PANEL)
-    rect(s,x,y,w,.055,ACCENT)
-    tx(s,x+.23,y+.18,w-.46,.84,head,26,ACCENT,True)
-    tx(s,x+.23,y+1.06,w-.46,h-1.22,body,24,BODY,False,PP_ALIGN.LEFT,MSO_ANCHOR.TOP)
-def metric(s,x,y,w,num,label):
-    rect(s,x,y,w,2.67,PANEL)
-    rect(s,x,y,w,.06,ACCENT)
-    tx(s,x+.1,y+.26,w-.2,.87,num,40,ACCENT,True,PP_ALIGN.CENTER)
-    tx(s,x+.18,y+1.35,w-.36,1.08,label,24,BODY,False,PP_ALIGN.CENTER)
+def bullets(s,items,x=.66,y=1.59,w=8.68,h=4.9,size=27,gap=19):
+    shape=s.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h))
+    tf=shape.text_frame
+    tf.clear(); tf.word_wrap=True
+    tf.margin_left=Inches(.02); tf.margin_right=Inches(.03)
+    tf.margin_top=Inches(.02); tf.margin_bottom=Inches(.02)
+    tf.vertical_anchor=MSO_ANCHOR.TOP
+    for i,item in enumerate(items):
+        p=tf.paragraphs[0] if i==0 else tf.add_paragraph()
+        p.space_before=Pt(0); p.space_after=Pt(gap); p.line_spacing=1.08
+        pPr=p._p.get_or_add_pPr()
+        pPr.set("marL",str(Inches(.36)))
+        pPr.set("indent",str(-Inches(.32)))
+        bc=PptxElement("a:buChar");bc.set("char","•");pPr.append(bc)
+        run=p.add_run();run.text=item;run.font.name=FONT;run.font.size=Pt(size)
+        run.font.color.rgb=rgb(BODY)
+    return shape
+def note(s,t,y=6.41,color=SECONDARY):
+    tx(s,.66,y,8.65,.52,t,24,color,False)
 def phone(s,name,x,y,w,h,label):
     path=ROOT/name
     with Image.open(path) as im: iw,ih=im.size
-    scale=min((w-.18)/iw,(h-.18)/ih)
-    pw,ph=iw*scale,ih*scale
+    scale=min(w/iw,h/ih); pw,ph=iw*scale,ih*scale
     px,py=x+(w-pw)/2,y+(h-ph)/2
-    add_rect(s,px-.08,py-.08,pw+.16,ph+.16,"F3F6FA",True)
     s.shapes.add_picture(str(path), Inches(px), Inches(py), width=Inches(pw),height=Inches(ph))
-    tx(s,x,y+h+.08,w,.55,label,24,BODY,True,PP_ALIGN.CENTER)
-def row_item(s,y,num,text):
-    rect(s,.58,y,.65,.58,PANEL)
-    tx(s,.6,y,.61,.58,num,24,ACCENT,True,PP_ALIGN.CENTER)
-    tx(s,1.46,y,7.92,.58,text,24,BODY)
-    rect(s,1.46,y+.66,7.93,.02,RULE)
+    tx(s,x,y+h+.1,w,.48,label,24,BODY,False,PP_ALIGN.CENTER)
 
 s=new_slide(1,"Mood Insight AI")
-rect(s,.58,1.77,.09,2.25,ACCENT)
-tx(s,.84,1.56,8.55,2.35,"Explainable, privacy-preserving mood pattern detection and activity recommendation",36,WHITE,True)
-rect(s,.60,4.18,8.8,1.86,PANEL)
-tx(s,.86,4.35,8.24,1.50,"Student: [Insert name]\nRegistration: [Insert]\nSupervisor: [Insert]",24,BODY)
-tx(s,.61,6.30,8.72,.53,"CPS6001  |  December 2026",24,ACCENT,True)
+tx(s,.66,1.58,8.64,2.12,"Explainable, privacy-preserving mood pattern detection and activity recommendation",34,WHITE,True)
+tx(s,.66,4.10,8.63,1.65,"Student: [Insert name]\nRegistration: [Insert]\nSupervisor: [Insert]",26,BODY)
+tx(s,.66,6.24,8.6,.52,"CPS6001  |  December 2026",24,SECONDARY)
 
 s=new_slide(2,"Project overview")
-for i,(head,body) in enumerate([("Track","Mood, sleep, movement and stress"),("Understand","Personal patterns from recorded days"),("Act","Wellbeing activities with reasons")]):
-    y=1.58+i*1.48
-    rect(s,.60,y,8.8,1.25,PANEL)
-    tx(s,.82,y+.19,.65,.85,f"0{i+1}",28,ACCENT,True)
-    tx(s,1.64,y+.15,2.55,.90,head,28,WHITE,True)
-    tx(s,4.2,y+.12,4.94,.96,body,24,BODY)
+bullets(s,["Track mood, sleep, movement and stress.","Identify personal patterns from recorded days.","Recommend wellbeing activities with reasons.","Keep personal records on the device."],gap=23)
 note(s,"Local-first • non-clinical")
 
 s=new_slide(3,"Background & motivation")
-for i,(n,label) in enumerate([("42.9%","Lifetime mental disorder"),("21.5%","12-month mental disorder"),("17.2%","12-month anxiety disorder")]):
-    metric(s,.55+i*3.02,1.76,2.85,n,label)
-tx(s,.65,4.78,8.7,1.13,"ABS 2020–2022, ages 16–85.\nAustralian population statistics only.",24,BODY)
-note(s,"Need: personal relevance and privacy")
+bullets(s,["42.9% experienced a mental disorder in their lifetime.","21.5% experienced a mental disorder in the past 12 months.","17.2% experienced an anxiety disorder in the past 12 months."],size=26,gap=17,h=4.25)
+note(s,"ABS 2020–2022, ages 16–85; population statistics only.",5.80)
+note(s,"Need: personal relevance and privacy",6.43,ACCENT)
 
 s=new_slide(4,"Research questions & gap")
-panel(s,.57,1.62,4.32,4.37,"RQ1 — Prediction","Can interpretable models predict next-day mood from daily logs?")
-panel(s,5.11,1.62,4.32,4.37,"RQ2 — Explanation","Are personal explanations more useful than generic advice?")
+tx(s,.66,1.60,8.63,.53,"RQ1 — Prediction",28,WHITE,True)
+bullets(s,["Can interpretable models predict next-day mood from daily logs?"],y=2.25,h=1.45,gap=0,size=27)
+tx(s,.66,3.99,8.63,.53,"RQ2 — Explanation",28,WHITE,True)
+bullets(s,["Are personal explanations more useful than generic advice?"],y=4.64,h=1.40,gap=0,size=27)
 note(s,"Evaluate with approved participant data")
 
 s=new_slide(5,"Aim & objectives")
-tx(s,.61,1.51,8.78,1.00,"Aim: explain personal mood patterns and recommend activities.",28,ACCENT,True)
-for i,t in enumerate(["Review literature and ethics","Collect consented daily logs","Compare interpretable ML models","Generate explainable recommendations","Evaluate with 30+ participants (planned)"]):
-    row_item(s,2.73+i*.80,f"0{i+1}",t)
+tx(s,.66,1.50,8.63,1.00,"Aim: explain personal mood patterns and recommend activities.",28,WHITE,True)
+bullets(s,["Review literature and ethics.","Collect consented daily logs.","Compare interpretable ML models.","Generate explainable recommendations.","Evaluate with 30+ participants (planned)."],y=2.77,h=4.14,gap=12,size=26)
 
 s=new_slide(6,"Methodology & scope")
-for i,(h,d) in enumerate([("01  Review","Literature and ethics"),("02  Prepare","Consented data and cleaning"),("03  Build","Features and model tests"),("04  Evaluate","App and user study")]):
-    panel(s,.57+(i%2)*4.53,1.57+(i//2)*2.30,4.31,2.11,h,d)
+bullets(s,["Review literature and research ethics.","Prepare consented data and clean records.","Build features and test models.","Evaluate the app through a planned user study."],gap=23,size=27)
 note(s,"React Native • Python • SQLCipher")
 
 s=new_slide(7,"System architecture")
-for i,t in enumerate(["React Native / Expo interface","TypeScript insights + activity ranking","SQLCipher database + SecureStore key"]):
-    y=1.58+i*1.19
-    rect(s,.58,y,5.57,.99,PANEL)
-    tx(s,.8,y+.09,5.13,.81,t,24,BODY,True)
-    if i<2: add_arrow(s,3.36,y+.99,3.36,y+1.19,ACCENT,2)
-panel(s,6.39,1.58,3.04,3.38,"Optional API","Flask bridge\nExplicit consent only")
-rect(s,.58,5.27,8.85,.78,PANEL2)
-tx(s,.8,5.31,8.41,.70,"Separate research pipeline: Python / scikit-learn",24,BODY)
+bullets(s,["React Native / Expo: mobile interface.","TypeScript: insights and activity ranking.","SQLCipher + SecureStore: local encrypted vault.","Optional Flask API: explicit consent only.","Separate Python / scikit-learn research pipeline."],gap=13,size=26)
 note(s,"Local vault stays on the phone")
 
 s=new_slide(8,"Real data & feature engineering")
-for i,(n,label) in enumerate([("16","Participants"),("1,728","Valid mood days"),("1,420","Complete next-day pairs")]):
-    metric(s,.55+i*3.02,1.71,2.85,n,label)
-tx(s,.63,4.69,8.71,1.12,"PMData (2020): published real participant records.\nMood, sleep, activity and stress.",24,BODY)
+bullets(s,["PMData (2020): 16 real participants.","1,728 valid unique mood days.","1,420 complete consecutive next-day pairs.","Predictors: mood, sleep, activity and stress."],gap=20,size=27)
 note(s,"External cohort • CC BY-NC 4.0")
 
 s=new_slide(9,"Real-data model results")
-rect(s,.55,1.56,8.90,.69,HEADER)
-tx(s,.72,1.59,4.12,.62,"Model",24,ACCENT,True)
-tx(s,4.83,1.59,2.22,.62,"Unseen user",24,ACCENT,True,PP_ALIGN.CENTER)
-tx(s,7.10,1.59,2.18,.62,"Time split",24,ACCENT,True,PP_ALIGN.CENTER)
+# Plain aligned columns rather than a coloured table or grid.
+tx(s,.67,1.52,4.06,.53,"Model",24,WHITE,True)
+tx(s,4.77,1.52,2.18,.53,"Unseen user",24,WHITE,True,PP_ALIGN.CENTER)
+tx(s,7.01,1.52,2.26,.53,"Time split",24,WHITE,True,PP_ALIGN.CENTER)
 for i,(name,group,temporal) in enumerate([("Logistic regression","63.52%","74.91%"),("Decision tree","67.18%","73.88%"),("Random forest","67.46%","73.88%"),("MLP","66.41%","73.88%"),("Previous mood","68.80%","72.16%")]):
-    y=2.27+i*.58
-    rect(s,.55,y,8.9,.56,PANEL if i%2==0 else PANEL2)
-    tx(s,.72,y+.005,4.05,.55,name,24,BODY)
-    tx(s,4.83,y+.005,2.22,.55,group,24,GOLD_LIGHT if i==4 else BODY,i==4,PP_ALIGN.CENTER)
-    tx(s,7.10,y+.005,2.18,.55,temporal,24,ACCENT if i==0 else BODY,i==0,PP_ALIGN.CENTER)
-rect(s,.55,5.44,8.9,.79,HEADER)
-tx(s,.73,5.49,8.54,.67,"App model: 75.83%   |   Baseline: 76.25%",24,WHITE,True,PP_ALIGN.CENTER)
-note(s,"PMData: app model did not beat baseline",color=GOLD_LIGHT)
+    y=2.18+i*.57
+    tx(s,.67,y,4.08,.50,name,24,BODY)
+    tx(s,4.77,y,2.18,.50,group,24,ACCENT if i==4 else BODY,i==4,PP_ALIGN.CENTER)
+    tx(s,7.01,y,2.26,.50,temporal,24,ACCENT if i==0 else BODY,i==0,PP_ALIGN.CENTER)
+tx(s,.67,5.44,8.63,.55,"App model: 75.83%  |  Baseline: 76.25%",26,WHITE,True)
+note(s,"PMData: app model did not beat baseline",6.39,ACCENT)
 
 s=new_slide(10,"Explainability & recommendations")
-for i,(head,body) in enumerate([("Personal pattern","Requires enough real history"),("Rank options","Focus, time and preferences"),("Feedback","Record activity feedback locally")]):
-    y=1.60+i*1.48
-    rect(s,.58,y,8.84,1.26,PANEL)
-    tx(s,.80,y+.12,3.45,.99,head,26,ACCENT,True)
-    tx(s,4.4,y+.12,4.78,.99,body,24,BODY)
-note(s,"No diagnosis or causal claim")
+bullets(s,["Detect personal patterns only with enough recorded history.","Rank activities by focus, available time and preferences.","Record activity feedback locally.","No diagnosis or causal claim."],size=27,gap=20)
 
 s=new_slide(11,"Prototype: daily check-in")
-phone(s,"android-today.png",.58,1.46,3.65,4.35,"Actual app")
-panel(s,4.43,1.65,4.98,4.17,"Check-in controls","Mood, sleep, movement and stress.\n\nScreenshot captured before QA entry.")
-note(s,"No participant result claimed")
+phone(s,"android-today.png",.62,1.47,3.49,4.87,"Actual app")
+bullets(s,["Mood check-in.","Sleep, movement and stress.","Screenshot taken before QA entry."],x=4.35,y=1.85,w=4.95,h=4.35,size=25,gap=19)
+note(s,"No participant result claimed",6.65)
 
 s=new_slide(12,"Prototype: activities & journal")
-phone(s,"android-activities.png",.58,1.47,2.75,4.35,"Activities")
-phone(s,"android-journal.png",3.43,1.47,2.75,4.35,"Journal")
-panel(s,6.37,1.65,3.05,4.17,"App features","Guided activities\n\nPrivate journal")
-note(s,"Actual Android screens")
+phone(s,"android-activities.png",.58,1.46,2.77,4.62,"Activities")
+phone(s,"android-journal.png",3.45,1.46,2.77,4.62,"Journal")
+bullets(s,["Guided activities.","Private journal."],x=6.44,y=2.02,w=2.91,h=3.90,size=24,gap=20)
+note(s,"Actual Android screens",6.65)
 
 s=new_slide(13,"Prototype: insights & progress")
-phone(s,"android-patterns.png",.58,1.47,2.75,4.35,"Patterns")
-phone(s,"android-progress.png",3.43,1.47,2.75,4.35,"Progress")
-panel(s,6.37,1.65,3.05,4.17,"No history","Personal model needs 30 eligible daily pairs.")
-note(s,"No fabricated prediction")
+phone(s,"android-patterns.png",.58,1.46,2.77,4.62,"Patterns")
+phone(s,"android-progress.png",3.45,1.46,2.77,4.62,"Progress")
+bullets(s,["Personal model needs 30 eligible daily pairs."],x=6.44,y=2.02,w=2.91,h=3.90,size=24,gap=10)
+note(s,"No fabricated prediction",6.65)
 
 s=new_slide(14,"Privacy & security")
-phone(s,"android-privacy.png",.58,1.47,3.40,4.35,"Privacy")
-panel(s,4.19,1.62,5.23,2.03,"Encrypted vault","SQLCipher + SecureStore key")
-panel(s,4.19,3.83,5.23,2.03,"Backup & optional API","Encrypted backup; sharing opt-in.")
-note(s,"Notes and context remain local")
+phone(s,"android-privacy.png",.62,1.47,3.49,4.87,"Privacy")
+bullets(s,["SQLCipher encrypted vault.","SecureStore key.","Encrypted backup.","Optional API; sharing opt-in."],x=4.35,y=1.75,w=4.95,h=4.50,size=25,gap=17)
+note(s,"Notes and context remain local",6.65)
 
 s=new_slide(15,"Progress & verification")
-for i,(state,t) in enumerate([("PASS","Android APK and E2E"),("PASS","Backup restore / rejection tests"),("PASS","React Native and CodeQL"),("OPEN","iOS functional acceptance"),("OPEN","Dependency remediation")]):
-    y=1.55+i*.95
-    rect(s,.58,y,8.84,.81,PANEL)
-    tx(s,.76,y+.05,1.45,.71,state,24,ACCENT if state=="PASS" else GOLD_LIGHT,True)
-    tx(s,2.41,y+.05,6.78,.71,t,24,BODY)
+bullets(s,["PASS — Android APK and end-to-end tests.","PASS — Backup restore and rejection tests.","PASS — React Native and CodeQL checks.","OPEN — iOS functional acceptance.","OPEN — Dependency remediation."],gap=13,size=26)
 note(s,"GitHub Actions • 8 December 2026")
 
 s=new_slide(16,"Challenges & limitations")
-for i,(h,d) in enumerate([("Data access","Australian cohort approval"),("iOS","Functional and device checks"),("Security","Dependency audit remediation"),("Research","External results need replication")]):
-    panel(s,.57+(i%2)*4.53,1.57+(i//2)*2.30,4.31,2.11,h,d)
-note(s,"Research validation remains open",color=GOLD_LIGHT)
+bullets(s,["Australian cohort approval and data access.","iOS functional and physical-device checks.","Dependency audit remediation.","External research results need replication."],gap=23,size=27)
+note(s,"Research validation remains open",color=ACCENT)
 
 s=new_slide(17,"Next steps & timeline")
-for i,(m,t) in enumerate([("Dec–Feb","Ethics, consent, data access"),("Jan–Mar","Feature engineering and model evaluation"),("Feb–Apr","Recommendations and app integration"),("Apr–May","User study and final report")]):
-    y=1.62+i*1.14
-    rect(s,.60,y,2.0,.94,PANEL)
-    tx(s,.69,y+.06,1.82,.82,m,24,ACCENT,True,PP_ALIGN.CENTER)
-    tx(s,2.84,y+.07,6.55,.80,t,24,BODY)
-    rect(s,2.85,y+1.0,6.54,.025,RULE)
+bullets(s,["Dec–Feb: ethics, consent and data access.","Jan–Mar: feature engineering and model evaluation.","Feb–Apr: recommendations and app integration.","Apr–May: user study and final report."],gap=21,size=26)
 note(s,"Proposal schedule • 2026–2027")
 
 s=new_slide(18,"Conclusion & discussion")
-for i,(head,body) in enumerate([("Built","Native tracking, journal and activities"),("Private","Encrypted local data; opt-in sharing"),("Next","Australian validation and user study")]):
-    y=1.57+i*1.48
-    rect(s,.60,y,8.80,1.26,PANEL)
-    tx(s,.82,y+.12,2.9,1.0,head,28,ACCENT,True)
-    tx(s,3.88,y+.12,5.28,1.0,body,24,BODY)
-note(s,"Can private insights improve usefulness?")
+bullets(s,["Built: native tracking, journal and activities.","Private: encrypted local data and opt-in sharing.","Next: Australian validation and user study."],gap=25,size=27)
+tx(s,.66,5.59,8.65,.78,"Can private insights improve usefulness?",28,WHITE,True)
 
 # Metadata and save
 prs.core_properties.title="Mood Insight AI — Thesis Progress Presentation"
