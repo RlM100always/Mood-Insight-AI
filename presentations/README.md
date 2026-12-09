@@ -1,14 +1,14 @@
 # Mood Insight AI — CPS6001 thesis progress presentation
 
-Updated 9 December 2026. Latest presentation and speech generated in [successful build 48232144812](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48232144812).
+Updated 9 December 2026. Widescreen presentation and speech generation: [build 48286131991](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48286131991).
 
 ## Deliverables
 
-- [Editable 18-slide PowerPoint](Mood_Insight_AI_Thesis_Progress_Presentation.pptx): 4:3, charcoal theme, Times New Roman, headings 32 pt, editable body text at least 24 pt; diagrams, actual data charts, technology logos, clickable navigation and fade transitions.
+- [Editable 18-slide PowerPoint](Mood_Insight_AI_Thesis_Progress_Presentation.pptx): 16:9 widescreen (13.333 × 7.5 inches), charcoal theme, Times New Roman, headings 34 pt, editable body text at least 24 pt; diagrams, actual data charts, technology logos, clickable navigation and fade transitions.
 - [Matching presentation speech](Mood_Insight_AI_Presentation_Speech.docx).
 - [Reproducible presentation generator](build_assets.py).
 - [Evidence audit](THESIS_EVIDENCE_AUDIT.md): distinction between authentic screenshots, controlled QA outputs and research validation. The image hash table refers to the earlier audited version; the current deck additionally includes original controlled-QA screenshots from the same artifact.
-- [Complete rendered presentation and speech, slide images and layout report](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48232144812/artifacts/16249863419) (GitHub Actions artifact; retention applies).
+- [Earlier rendered presentation and speech, slide images and layout report](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48232144812/artifacts/16249863419) (GitHub Actions artifact; retention applies).
 
 ## Research evidence
 
