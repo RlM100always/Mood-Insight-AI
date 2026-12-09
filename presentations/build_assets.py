@@ -465,3 +465,5 @@ doc.core_properties.author="Student"
 doc.save(DOC_OUT)
 total_words=sum(len(re.findall(r"\b[\w’'-]+\b",b)) for _,_,b in speech)
 print("DOCX saved",DOC_OUT,os.path.getsize(DOC_OUT),"slides speech sections",len(speech),"speech words",total_words)
+
+# Final black-layout build: caption separation verified.
