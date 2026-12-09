@@ -201,303 +201,153 @@ prs.slide_height=Inches(7.5)
 blank=prs.slide_layouts[6]
 SW,SH=prs.slide_width,prs.slide_height
 
-def new_slide(n,title,kicker,dark=False):
+# Clean 4:3 layout. All editable slide text is at least 24 pt.
+def tx(s,x,y,w,h,t,size=24,color=NAVY,bold=False,align=PP_ALIGN.LEFT):
+    b=add_text(s,x,y,w,h,t,size,color,bold,align=align,margin=.04)
+    return b
+
+def new_slide(n,title,kicker="",dark=False):
     s=prs.slides.add_slide(blank)
-    add_rect(s,0,0,10,7.5,WHITE,False)
-    add_title(s,title,kicker,dark,n)
-    add_footer(s,n,dark)
+    s.background.fill.solid()
+    s.background.fill.fore_color.rgb=rgb(WHITE)
+    color=HEADER_COLORS[(n-1)%len(HEADER_COLORS)]
+    add_rect(s,0,0,10,1.18,color,False)
+    tx(s,.48,.16,9.04,.85,title,32,WHITE,True)
     return s
 
-# 1. Title
-s=prs.slides.add_slide(blank)
-add_rect(s,0,0,10,7.5,WHITE,False)
-add_rect(s,0,0,10,1.22,NAVY,False)
-add_text(s,.62,.14,8.70,.25,"CPS6001  •  THESIS PROGRESS",12,"D9EEE7",True)
-add_text(s,.60,.45,8.85,.66,"Mood Insight AI",32,WHITE,True)
-add_text(s,.72,1.78,8.40,.88,"An explainable, privacy-preserving app for personal mood patterns and wellbeing activity recommendations.",24,NAVY,True,valign=MSO_ANCHOR.TOP)
-add_rect(s,.72,3.05,8.55,1.48,"F1F5F3",True,line=LINE)
-add_text(s,.98,3.28,8.05,.92,"Student: [Insert name]   •   Registration: [Insert]\nSupervisor: [Insert]   •   December 2026",20,INK,False,align=PP_ALIGN.CENTER)
-add_rect(s,.72,5.02,2.60,.92,TEAL,True)
-add_text(s,.90,5.16,2.24,.60,"TRACK",20,WHITE,True,align=PP_ALIGN.CENTER)
-add_rect(s,3.70,5.02,2.60,.92,"5D567F",True)
-add_text(s,3.88,5.16,2.24,.60,"UNDERSTAND",20,WHITE,True,align=PP_ALIGN.CENTER)
-add_rect(s,6.68,5.02,2.60,.92,"35525B",True)
-add_text(s,6.86,5.16,2.24,.60,"TAKE ACTION",20,WHITE,True,align=PP_ALIGN.CENTER)
-add_footer(s,1)
+def card(s,x,y,w,h,heading,body,tint="F1F5F3"):
+    add_rect(s,x,y,w,h,tint,False)
+    tx(s,x+.22,y+.16,w-.44,.73,heading,24,TEAL,True)
+    tx(s,x+.22,y+1.03,w-.44,h-1.19,body,24,NAVY)
 
-# 2. Overview
-s=new_slide(2,"Project overview","A personal mood insight and activity support tool")
-add_rect(s,.62,1.48,4.20,4.95,NAVY,True)
-add_text(s,.92,1.78,3.58,.45,"THE CORE IDEA",18,MINT,True)
-add_text(s,.92,2.32,3.55,2.25,"Turn everyday check-ins into personal patterns and practical next steps.",25,WHITE,True,valign=MSO_ANCHOR.TOP)
-add_text(s,.92,4.88,3.50,1.05,"The app is designed to work locally by default. The user stays in control of their records.",18,"DCE9E4",False,valign=MSO_ANCHOR.TOP)
-steps=[("01","TRACK","Mood, sleep,\nmovement, stress"),("02","UNDERSTAND","Patterns across\nrecorded days"),("03","ACT","Three small\nwellbeing options")]
-for i,(num,head,desc) in enumerate(steps):
-    y=1.58+i*1.52
-    add_rect(s,5.15,y,4.15,1.25,WHITE,True,line=LINE)
-    add_circle(s,5.38,y+.29,.62,TEAL)
-    add_text(s,5.39,y+.31,.60,.58,num,18,WHITE,True,align=PP_ALIGN.CENTER)
-    add_text(s,6.18,y+.15,2.75,.34,head,19,TEAL,True)
-    add_text(s,6.18,y+.51,2.82,.62,desc,18,INK,False)
-add_text(s,5.25,6.25,4.00,.38,"A non-clinical wellbeing companion",18,TEAL,True,align=PP_ALIGN.CENTER)
+def callout(s,t,y=6.45):
+    add_rect(s,.55,y,8.9,.72,NAVY,False)
+    tx(s,.75,y+.04,8.5,.64,t,24,WHITE,True,PP_ALIGN.CENTER)
 
-# 3. Background and motivation
-s=new_slide(3,"Why this project?","Australian Bureau of Statistics • 2020–2022",True)
-add_text(s,.70,1.40,8.60,.52,"Many mood apps track feelings but still offer generic advice.",24,NAVY,True)
-metrics=[("42.9%","Lifetime mental disorder"),("21.5%","12-month mental disorder"),("17.2%","12-month anxiety disorder")]
-for i,(v,lbl) in enumerate(metrics):
-    x=.72+i*3.05
-    add_rect(s,x,2.30,2.72,2.15,"F1F5F3",True,line=LINE)
-    add_text(s,x+.12,2.55,2.48,.80,v,38,TEAL,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.18,3.47,2.35,.70,lbl,18,INK,False,align=PP_ALIGN.CENTER)
-add_rect(s,.72,4.88,8.58,.90,"244C52",True)
-add_text(s,.95,5.02,8.10,.62,"ABS (2023): Australians aged 16–85. Population statistics, not results from Mood Insight AI.",18,WHITE,False,align=PP_ALIGN.CENTER)
-add_text(s,.80,6.08,8.30,.50,"Research motivation: personal relevance, understandable explanations and privacy.",20,TEAL,True,align=PP_ALIGN.CENTER)
+def two(s,a,b):
+    card(s,.55,1.55,4.32,4.55,*a)
+    card(s,5.13,1.55,4.32,4.55,*b,"E8E9F0")
 
-# 4. Research questions and gap
-s=new_slide(4,"Research questions & gap","What the study is trying to find out")
-for x,tag,q in [
-    (.68,"RQ1","How accurately can interpretable models predict next-day mood from self-reported sleep, exercise and stress?"),
-    (5.12,"RQ2","Are on-device, pattern-based explanations more helpful and reliable than generic recommendation explanations?")
-]:
-    add_rect(s,x,1.62,4.18,3.25,WHITE,True,line="DCD5E9")
-    add_pill(s,x+.24,1.88,.88,tag,TEAL,WHITE,18)
-    add_text(s,x+.28,2.48,3.62,2.08,q,21,NAVY,True,valign=MSO_ANCHOR.TOP)
-add_rect(s,.70,5.18,8.60,1.08,NAVY,True)
-add_text(s,.98,5.32,8.02,.78,"Research gap: evaluate prediction, explanation usefulness and privacy together — with real participant data.",20,WHITE,True,align=PP_ALIGN.CENTER)
+def three(s,items):
+    for i,(h,d) in enumerate(items):
+        card(s,.55+i*3.03,1.65,2.84,4.30,h,d)
 
-# 5. Aim and objectives
-s=new_slide(5,"Aim & objectives","The proposal's planned research outcomes")
-add_rect(s,.68,1.48,8.64,.95,TEAL,True)
-add_text(s,.94,1.58,8.10,.70,"Aim: build an explainable tool that detects personal mood patterns and recommends wellbeing activities.",21,WHITE,True,align=PP_ALIGN.CENTER)
-objs=[
-    ("01","Review research","Mood, XAI and privacy"),
-    ("02","Collect real logs","Consent-based daily logs"),
-    ("03","Compare models","RF, tree, LR and MLP"),
-    ("04","Recommend","Top three + why, level, time"),
-    ("05","User study","30+ participants")
-]
-positions=[(.72,2.82),(3.75,2.82),(6.78,2.82), (2.20,4.65),(5.30,4.65)]
-for (num,head,desc),(x,y) in zip(objs,positions):
-    add_rect(s,x,y,2.48,1.55,WHITE,True,line=LINE)
-    add_text(s,x+.14,y+.10,.50,.42,num,18,TEAL,True)
-    add_text(s,x+.14,y+.50,2.18,.36,head,18,NAVY,True)
-    add_text(s,x+.14,y+.88,2.18,.60,desc,18,MUTED,False,valign=MSO_ANCHOR.TOP)
+def phone(s,name,x,y,w,h,label):
+    path=ROOT/name
+    with Image.open(path) as im:
+        iw,ih=im.size
+    scale=min(w/iw,h/ih)
+    pw,ph=iw*scale,ih*scale
+    s.shapes.add_picture(str(path), Inches(x+(w-pw)/2), Inches(y+(h-ph)/2), width=Inches(pw), height=Inches(ph))
+    tx(s,x,y+h+.10,w,.72,label,24,NAVY,True,PP_ALIGN.CENTER)
 
-# 6. Methodology
-s=new_slide(6,"Methodology & project scope","How the work is organised",True)
-method=[
-    ("1","REVIEW","Literature &\nethics plan"),
-    ("2","PREPARE DATA","Consent &\ndata cleaning"),
-    ("3","BUILD & TEST","Features &\nmodel tests"),
-    ("4","INTEGRATE","App & user\nvalidation")
-]
-for i,(n,h,d) in enumerate(method):
-    x=.60+i*2.36
-    add_rect(s,x,1.75,2.08,2.45,WHITE,True)
-    add_circle(s,x+.70,1.98,.68,TEAL)
-    add_text(s,x+.70,2.00,.68,.62,n,18,WHITE,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.13,2.76,1.82,.60,h,18,TEAL,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.13,3.42,1.82,.60,d,18,INK,False,align=PP_ALIGN.CENTER)
-    if i<3: add_arrow(s,x+2.08,2.85,x+2.30,2.85,"9BCBBC",2)
-add_rect(s,.65,4.48,8.70,1.48,"244C52",True)
-add_text(s,.90,4.62,8.15,.35,"TOOLS USED",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,.92,5.05,8.12,.65,"React Native / Expo  •  TypeScript  •  SQLCipher  •  Flask  •  Python / scikit-learn  •  GitHub",18,WHITE,True,align=PP_ALIGN.CENTER)
+s=new_slide(1,"Mood Insight AI")
+tx(s,.65,1.58,8.7,1.85,"Explainable, privacy-preserving mood pattern detection and activity recommendation",32,NAVY,True)
+add_rect(s,.65,3.75,8.7,1.83,"F1F5F3",False)
+tx(s,.88,3.92,8.24,1.49,"Student: [Insert name]\nRegistration: [Insert]\nSupervisor: [Insert]",24,NAVY)
+tx(s,.70,6.02,8.6,.75,"CPS6001  |  December 2026",24,TEAL,True)
 
-# 7. Architecture
-s=new_slide(7,"System architecture","Current implementation — local-first by default")
-# Main local stack
-add_rect(s,.66,1.48,5.50,3.90,WHITE,True,line=LINE)
-add_pill(s,.94,1.72,1.95,"ON-DEVICE",TEAL,WHITE,18)
-add_rect(s,1.00,2.34,4.82,.70,NAVY,True)
-add_text(s,1.14,2.42,4.54,.54,"React Native / Expo mobile interface",19,WHITE,True,align=PP_ALIGN.CENTER)
-add_arrow(s,3.40,3.05,3.40,3.40,TEAL,2)
-add_rect(s,1.00,3.44,4.82,.70,"D9EEE7",True)
-add_text(s,1.14,3.52,4.54,.54,"TypeScript insights + activity ranking",18,NAVY,True,align=PP_ALIGN.CENTER)
-add_arrow(s,3.40,4.15,3.40,4.50,TEAL,2)
-add_rect(s,1.00,4.54,4.82,.60,"EEE7F8",True)
-add_text(s,1.12,4.59,4.58,.48,"SQLCipher AES-256 + SecureStore key",18,NAVY,True,align=PP_ALIGN.CENTER)
-# Optional bridge
-add_rect(s,6.52,1.48,2.82,2.22,NAVY,True)
-add_pill(s,6.80,1.73,2.25,"OPTIONAL SERVER",TEAL,WHITE,18)
-add_text(s,6.78,2.30,2.30,.88,"Flask API\nUser-initiated only",19,WHITE,True,align=PP_ALIGN.CENTER)
-add_arrow(s,6.15,3.02,6.48,3.02,GOLD,2)
-add_text(s,6.35,3.22,2.95,.45,"Explicit consent",18,MINT,True,align=PP_ALIGN.CENTER)
-# Research pipeline
-add_rect(s,6.52,4.08,2.82,1.30,"DCEAE4",True)
-add_text(s,6.76,4.20,2.34,1.00,"Separate research pipeline\nPython + scikit-learn",18,NAVY,True,align=PP_ALIGN.CENTER)
-add_text(s,.90,5.78,8.25,.58,"The proposal's original architecture was refined: Flask is optional, and the phone's encrypted vault is not queried by a remote server.",18,INK,False,align=PP_ALIGN.CENTER)
+s=new_slide(2,"Project overview")
+three(s,[("Track","Mood, sleep,\nmovement and stress"),("Understand","Personal patterns from recorded days"),("Act","Wellbeing activities with reasons")])
+callout(s,"Local-first • non-clinical")
 
-# 8. Data pipeline
-s=new_slide(8,"Data & feature engineering","From daily entries to usable signals")
-pipeline=[
-    ("COLLECT","Mood 1–5\nSleep + movement\nStress 1–5"),
-    ("VALIDATE","Dates + ranges\nMissing stays\nmissing"),
-    ("ENGINEER","Weekday\nSleep × stress\nExercise × sleep"),
-    ("LEARN","Daily pairs\nPersonal history\nSample threshold"),
-    ("INSPECT","Patterns\nConfidence limits\nUser feedback")
-]
-for i,(h,d) in enumerate(pipeline):
-    x=.50+i*1.91
-    add_rect(s,x,1.95,1.70,2.55,WHITE,True,line=LINE)
-    add_text(s,x+.10,2.20,1.50,.40,f"0{i+1}",18,TEAL,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.10,2.70,1.50,.50,h,18,NAVY,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.12,3.42,1.46,.90,d,18,MUTED,False,align=PP_ALIGN.CENTER)
-    if i<4: add_arrow(s,x+1.70,3.13,x+1.87,3.13,TEAL,1.5)
-add_rect(s,.72,4.82,8.55,1.10,NAVY,True)
-add_text(s,.96,4.95,8.06,.80,"ABS Australian data is used for context only. It contains population aggregates, not individual daily mood sequences for model training.",18,WHITE,True,align=PP_ALIGN.CENTER)
+s=new_slide(3,"Background & motivation")
+for i,(v,label) in enumerate([("42.9%","Lifetime mental disorder"),("21.5%","12-month mental disorder"),("17.2%","12-month anxiety disorder")]):
+    x=.55+i*3.03
+    add_rect(s,x,1.7,2.84,3.1,"F1F5F3",False)
+    tx(s,x+.12,1.94,2.60,.9,v,36,TEAL,True,PP_ALIGN.CENTER)
+    tx(s,x+.18,3.0,2.48,1.48,label,24,NAVY,False,PP_ALIGN.CENTER)
+tx(s,.65,5.1,8.70,1.02,"ABS 2020–2022, ages 16–85. Australian population statistics only.",24,NAVY)
+callout(s,"Need: personal relevance and privacy")
 
-# 9. ML approach
-s=new_slide(9,"Machine-learning strategy","Research plan vs current app learner",True)
-add_rect(s,.62,1.52,4.22,4.40,WHITE,True)
-add_text(s,.90,1.78,3.64,.40,"RESEARCH COMPARISON PLAN",18,TEAL,True,align=PP_ALIGN.CENTER)
-add_text(s,.92,2.32,3.60,.86,"Random Forest\nDecision Tree\nLogistic Regression",20,NAVY,True,align=PP_ALIGN.CENTER)
-add_text(s,.92,3.37,3.60,.52,"MLP neural network baseline",18,MUTED,False,align=PP_ALIGN.CENTER)
-add_text(s,.90,4.12,3.62,1.30,"80/20 split • 5-fold CV\nGrid search • Accuracy\nMacro-F1 • Inference time",18,INK,False,align=PP_ALIGN.CENTER)
-add_rect(s,5.12,1.52,4.22,4.40,"D9EEE7",True)
-add_text(s,5.40,1.78,3.64,.40,"CURRENT ON-DEVICE EXPERIMENT",18,TEAL,True,align=PP_ALIGN.CENTER)
-add_text(s,5.42,2.32,3.60,.86,"Personal softmax\nLogistic Regression",21,NAVY,True,align=PP_ALIGN.CENTER)
-add_text(s,5.42,3.37,3.60,.70,"30 eligible consecutive-day pairs\nChronological holdout",18,INK,False,align=PP_ALIGN.CENTER)
-add_text(s,5.40,4.22,3.62,1.15,"Compared with majority baseline.\nEstimate is hidden if baseline wins.",18,INK,True,align=PP_ALIGN.CENTER)
-add_text(s,.86,6.20,8.20,.42,"No real-participant accuracy or macro-F1 result is available yet.",19,TEAL,True,align=PP_ALIGN.CENTER)
+s=new_slide(4,"Research questions & gap")
+two(s,("RQ1 — Prediction","Can interpretable models predict next-day mood from daily logs?"),("RQ2 — Explanation","Are personal explanations more useful than generic advice?"))
+callout(s,"Evaluate with approved participant data")
 
-# 10. Explainability and recommendations
-s=new_slide(10,"Explainability & activity recommendations","The output should be understandable and actionable")
-add_rect(s,.68,1.52,3.96,4.75,NAVY,True)
-add_text(s,.96,1.84,3.40,.44,"PERSONAL PATTERN",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,1.00,2.48,3.30,1.28,"No personal pattern is shown without enough recorded entries.",22,WHITE,True,align=PP_ALIGN.CENTER)
-add_text(s,1.00,4.12,3.30,1.45,"The app avoids filling gaps or presenting unsupported claims.",18,"DCE9E4",False,align=PP_ALIGN.CENTER)
-# right recommendations
-recs=[("01","Select a focus","User choice"),
-      ("02","Rank activities","Time and preferences"),
-      ("03","Record feedback","Local activity history")]
-for i,(n,h,d) in enumerate(recs):
-    y=1.72+i*1.40
-    add_rect(s,5.05,y,4.24,1.13,WHITE,True,line=LINE)
-    add_circle(s,5.28,y+.26,.56,TEAL)
-    add_text(s,5.28,y+.28,.56,.52,n,18,WHITE,True,align=PP_ALIGN.CENTER)
-    add_text(s,6.02,y+.13,3.02,.43,h,18,NAVY,True)
-    add_text(s,6.02,y+.61,3.00,.32,d,18,TEAL,True)
-add_text(s,5.18,6.04,4.02,.34,"22 activity blueprints • feedback-aware ranking",18,TEAL,True,align=PP_ALIGN.CENTER)
+s=new_slide(5,"Aim & objectives")
+tx(s,.6,1.53,8.8,1.05,"Aim: explain personal mood patterns and recommend activities.",26,NAVY,True)
+for i,t in enumerate(["Review literature and ethics","Collect consented daily logs","Compare interpretable ML models","Generate explainable recommendations","Evaluate with 30+ participants (planned)"]):
+    y=2.75+i*.75
+    add_rect(s,.65,y,8.7,.64,"F1F5F3" if i%2==0 else "E8E9F0",False)
+    tx(s,.85,y+.03,8.3,.58,t,24,NAVY)
 
-# 11. App screen - Today
-s=new_slide(11,"Prototype: daily check-in","Actual Android app • empty state")
-add_text(s,.72,1.62,5.60,.60,"The real app screen before any test record is entered.",22,NAVY,True)
-add_bullets(s,.82,2.52,5.45,2.90,[
-    "Mood check-in with optional sleep, movement and stress.",
-    "No user history is present in this capture.",
-    "No participant result or model prediction is claimed."
-],20,INK,gap=14)
-add_rect(s,.80,5.74,5.30,.65,TEAL,True)
-add_text(s,1.02,5.80,4.86,.50,"Genuine app UI • no generated records",18,WHITE,True,align=PP_ALIGN.CENTER)
-add_screenshot(s,ROOT/"android-today.png",6.72,1.46,2.55,4.55,"Android emulator • empty state")
+s=new_slide(6,"Methodology & scope")
+for i,(h,d) in enumerate([("Review","Literature and ethics"),("Prepare","Consented data and cleaning"),("Build","Features and model tests"),("Evaluate","App and user study")]):
+    x=.55+(i%2)*4.52
+    y=1.48+(i//2)*2.44
+    card(s,x,y,4.32,2.29,h,d)
+callout(s,"React Native • Python • SQLCipher")
 
-# 12. Activities and journal
-s=new_slide(12,"Prototype: activities & journal","Actual app screens • no participant records")
-add_screenshot(s,ROOT/"android-activities.png",.72,1.56,2.42,4.28,"Activities • app UI")
-add_screenshot(s,ROOT/"android-journal.png",3.38,1.56,2.42,4.28,"Journal • empty state")
-add_rect(s,6.10,1.60,3.18,4.30,NAVY,True)
-add_text(s,6.38,1.88,2.64,.44,"ACTIVITIES",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,6.36,2.42,2.68,1.15,"Focus-based activity options, guided steps, timers and feedback.",19,WHITE,True,align=PP_ALIGN.CENTER)
-add_text(s,6.38,3.88,2.64,.44,"JOURNAL",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,6.36,4.40,2.68,1.18,"Private entries can be searched, filtered, edited or removed.",18,WHITE,False,align=PP_ALIGN.CENTER)
+s=new_slide(7,"System architecture")
+for i,t in enumerate(["React Native / Expo interface","TypeScript insights + activity ranking","SQLCipher database + SecureStore key"]):
+    y=1.5+i*1.15
+    add_rect(s,.55,y,5.65,.96,"F1F5F3",False)
+    tx(s,.76,y+.08,5.23,.78,t,24,NAVY,True)
+    if i<2: add_arrow(s,3.38,y+.96,3.38,y+1.15,TEAL,2)
+card(s,6.45,1.5,3.0,3.26,"Optional API","Flask bridge\nExplicit consent only")
+add_rect(s,.55,5.18,8.9,.90,"E8E9F0",False)
+tx(s,.75,5.28,8.5,.70,"Separate research pipeline: Python / scikit-learn",24,NAVY)
+callout(s,"Local vault stays on the phone")
 
-# 13. Insights and progress
-s=new_slide(13,"Prototype: insights & progress","Actual app screens • insufficient history")
-add_screenshot(s,ROOT/"android-patterns.png",.72,1.56,2.42,4.28,"Patterns • no history")
-add_screenshot(s,ROOT/"android-progress.png",3.38,1.56,2.42,4.28,"Progress • no history")
-add_rect(s,6.10,1.60,3.18,4.30,WHITE,True,line=LINE)
-add_text(s,6.36,1.86,2.68,.44,"PERSONAL INSIGHTS",18,TEAL,True,align=PP_ALIGN.CENTER)
-add_text(s,6.34,2.40,2.72,1.12,"The app requires sufficient real entries before showing personal comparisons.",18,NAVY,True,align=PP_ALIGN.CENTER)
-add_text(s,6.36,3.82,2.68,.44,"PERSONAL MODEL",18,TEAL,True,align=PP_ALIGN.CENTER)
-add_text(s,6.34,4.36,2.72,1.20,"At least 30 consecutive day-to-day pairs. No estimate appears before that threshold.",18,NAVY,False,align=PP_ALIGN.CENTER)
-add_text(s,6.25,6.08,2.92,.34,"No fabricated prediction",18,TEAL,True,align=PP_ALIGN.CENTER)
+s=new_slide(8,"Data & feature engineering")
+three(s,[("Collect","Mood 1–5\nSleep\nMovement\nStress"),("Validate","Dates and ranges\nMissing stays missing"),("Learn","Daily pairs\nFeature engineering\nHoldout testing")])
+callout(s,"ABS aggregates are not ML training rows")
 
-# 14. Privacy and optional backend
-s=new_slide(14,"Privacy, security & optional backend","What stays on the phone — and what requires consent")
-add_screenshot(s,ROOT/"android-privacy.png",.70,1.55,2.55,4.45,"Privacy controls • actual app")
-add_rect(s,3.60,1.58,2.55,4.45,"F1F5F3",True,line=LINE)
-add_text(s,3.84,1.82,2.08,.42,"LOCAL STORAGE",18,TEAL,True,align=PP_ALIGN.CENTER)
-add_text(s,3.82,2.30,2.10,1.05,"SQLCipher AES-256\nKey in SecureStore / Keychain",18,NAVY,True,align=PP_ALIGN.CENTER)
-add_text(s,3.84,3.52,2.08,.42,"ENCRYPTED BACKUP",18,TEAL,True,align=PP_ALIGN.CENTER)
-add_text(s,3.82,3.98,2.10,.90,"PBKDF2-SHA256 + AES-256-GCM",18,NAVY,True,align=PP_ALIGN.CENTER)
-add_rect(s,6.45,1.58,2.85,4.45,"244C52",True)
-add_text(s,6.70,1.82,2.35,.42,"OPTIONAL BRIDGE",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,6.68,2.42,2.40,2.55,"Off by default.\n\nA user must enable it and approve each numerical check-in. Journal notes and context tags remain local.",18,WHITE,False,align=PP_ALIGN.CENTER)
+s=new_slide(9,"Machine-learning strategy")
+two(s,("Research plan","Random Forest\nDecision Tree\nLogistic Regression\nMLP baseline"),("Current app","Personal logistic regression\n30 eligible pairs\nChronological holdout"))
+callout(s,"Real-participant scores not yet available")
 
-# 15. Progress and verification
-s=new_slide(15,"Progress & verification","GitHub Actions evidence • 8 December 2026")
-statuses=[
-    ("PASS","React Native checks","Typecheck, unit tests and Android bundle export"),
-    ("PASS","CodeQL","Automated security analysis completed"),
-    ("PASS","Android build / E2E","APK, check-in, persistence, backup restore and rejection tests"),
-    ("PARTIAL","iOS simulator","Build and launch passed on 52eeaa84; newer run cancelled"),
-    ("OPEN","Dependency audit","Earlier audit failed; remediation not verified")
-]
-for i,(stt,head,desc) in enumerate(statuses):
-    y=1.48+i*.92
-    col=TEAL if stt=="PASS" else "9C651E"
-    add_rect(s,.70,y,1.48,.66,col,True)
-    add_text(s,.76,y+.05,1.36,.54,stt,18,WHITE,True,align=PP_ALIGN.CENTER)
-    add_text(s,2.38,y+.01,2.52,.34,head,18,NAVY,True)
-    add_text(s,4.90,y-.01,4.32,.60,desc,18,INK,False)
-add_text(s,.88,6.22,8.20,.42,"Automated checks are useful evidence; they do not replace physical-device testing or independent review.",18,TEAL,True,align=PP_ALIGN.CENTER)
+s=new_slide(10,"Explainability & recommendations")
+three(s,[("Personal pattern","Requires enough real history"),("Rank options","Focus, time and preferences"),("Feedback","Record activity feedback locally")])
+callout(s,"No diagnosis or causal claim")
 
-# 16. Challenges and limitations
-s=new_slide(16,"Challenges & current limitations","Outstanding work before research validation")
-cards=[
-    ("DATA ACCESS","Approved individual daily mood data is not available."),
-    ("PLATFORM","Android E2E passed; iOS functional testing is incomplete."),
-    ("SECURITY","Dependency remediation and independent review remain."),
-    ("RESEARCH","No real-participant model scores or user-study findings.")
-]
-for i,(h,d) in enumerate(cards):
-    x=.72+(i%2)*4.40; y=1.65+(i//2)*2.30
-    add_rect(s,x,y,4.12,1.95,"F1F5F3",True,line=LINE)
-    add_text(s,x+.20,y+.18,3.72,.43,h,20,TEAL,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.22,y+.73,3.68,.95,d,20,NAVY,False,align=PP_ALIGN.CENTER)
-add_text(s,.78,6.44,8.45,.43,"Software verification is distinct from research validation.",18,TEAL,True,align=PP_ALIGN.CENTER)
+s=new_slide(11,"Prototype: daily check-in")
+phone(s,"android-today.png",.55,1.35,3.4,4.9,"Actual app")
+card(s,4.12,1.60,5.33,4.43,"Check-in controls","Mood, sleep, movement and stress.\n\nScreenshot captured before QA entry.")
+callout(s,"No participant result claimed")
 
-# 17. Next steps and timeline
-s=new_slide(17,"Next steps & proposed timeline","Proposal schedule • December 2026 to May 2027",True)
-months=["DEC","JAN","FEB","MAR","APR","MAY"]
-x0=3.15; colw=.94
-for j,m in enumerate(months):
-    add_text(s,x0+j*colw,1.47,colw-.06,.34,m,18,TEAL,True,align=PP_ALIGN.CENTER)
-rows=[
-    ("Literature / ethics",0,1),
-    ("Consent + data",0,2),
-    ("Feature + model work",1,2),
-    ("Recommendations",2,2),
-    ("App + security",3,1),
-    ("User study + report",4,2)
-]
-for i,(label,start,duration) in enumerate(rows):
-    y=1.95+i*.66
-    add_text(s,.70,y,2.32,.42,label,18,NAVY,True)
-    add_rect(s,x0,y+.04,5.55,.30,"35525B",True)
-    add_rect(s,x0+start*colw,y+.04,duration*colw-.08,.30,TEAL if i%2==0 else "8BBEAF",True)
-add_rect(s,.72,6.20,8.56,.54,"244C52",True)
-add_text(s,.92,6.22,8.16,.48,"Next: approved data access, participant evaluation and device checks",18,WHITE,True,align=PP_ALIGN.CENTER)
+s=new_slide(12,"Prototype: activities & journal")
+phone(s,"android-activities.png",.52,1.35,2.64,4.8,"Activities")
+phone(s,"android-journal.png",3.28,1.35,2.64,4.8,"Journal")
+card(s,6.12,1.60,3.33,4.48,"App features","Guided activities\n\nPrivate journal")
+callout(s,"Actual Android screens")
 
-# 18. Conclusion and selected references
-s=new_slide(18,"Conclusion & discussion","A working prototype — research validation is still ahead",True)
-conclusions=[
-    ("01","BUILT","Native app: tracking,\ninsights and activities."),
-    ("02","PRIVATE","Encrypted local data;\nsharing is opt-in."),
-    ("03","NEXT","Real-data tests,\nuser study and QA.")
-]
-for i,(n,h,d) in enumerate(conclusions):
-    x=.68+i*3.05
-    add_rect(s,x,1.65,2.72,2.30,WHITE,True)
-    add_circle(s,x+1.02,1.84,.66,TEAL)
-    add_text(s,x+1.02,1.87,.66,.58,n,18,WHITE,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.20,2.62,2.32,.40,h,18,TEAL,True,align=PP_ALIGN.CENTER)
-    add_text(s,x+.20,3.05,2.32,.78,d,18,NAVY,False,align=PP_ALIGN.CENTER)
-add_rect(s,.72,4.35,8.56,1.52,"244C52",True)
-add_text(s,.98,4.48,8.02,.35,"THE CENTRAL QUESTION",18,MINT,True,align=PP_ALIGN.CENTER)
-add_text(s,.98,4.92,8.02,.78,"Can private, interpretable personal insights make wellbeing recommendations more useful?",22,WHITE,True,align=PP_ALIGN.CENTER)
-add_text(s,.88,6.05,8.20,.72,"Selected sources: Mohr et al. (2017)  •  Graham et al. (2019)  •  Rudin (2019)\nDoshi-Velez & Kim (2017)  •  Pedregosa et al. (2011)",18,MUTED,False,align=PP_ALIGN.CENTER)
+s=new_slide(13,"Prototype: insights & progress")
+phone(s,"android-patterns.png",.52,1.35,2.64,4.8,"Patterns")
+phone(s,"android-progress.png",3.28,1.35,2.64,4.8,"Progress")
+card(s,6.12,1.60,3.33,4.48,"No history","Personal model needs 30 eligible daily pairs.")
+callout(s,"No fabricated prediction")
+
+s=new_slide(14,"Privacy & security")
+phone(s,"android-privacy.png",.55,1.35,3.2,4.8,"Privacy")
+card(s,4.0,1.47,5.45,2.26,"Encrypted vault","SQLCipher + SecureStore key")
+card(s,4.0,3.91,5.45,2.26,"Backup & optional API","Encrypted backup; sharing opt-in.")
+callout(s,"Notes and context remain local")
+
+s=new_slide(15,"Progress & verification")
+for i,(state,t) in enumerate([("PASS","Android APK and E2E"),("PASS","Backup restore / rejection tests"),("PASS","React Native and CodeQL"),("OPEN","iOS functional acceptance"),("OPEN","Dependency remediation")]):
+    y=1.45+i*.98
+    add_rect(s,.55,y,1.62,.79,TEAL if state=="PASS" else "9C651E",False)
+    tx(s,.62,y+.05,1.48,.69,state,24,WHITE,True,PP_ALIGN.CENTER)
+    tx(s,2.4,y+.04,7.03,.71,t,24,NAVY,True)
+callout(s,"GitHub Actions • 8 December 2026")
+
+s=new_slide(16,"Challenges & limitations")
+for i,(h,d) in enumerate([("Data access","Approved daily mood records"),("iOS","Functional and device checks"),("Security","Dependency audit remediation"),("Research","Participant evaluation and scores")]):
+    card(s,.55+(i%2)*4.52,1.49+(i//2)*2.44,4.32,2.29,h,d)
+callout(s,"Research validation remains open")
+
+s=new_slide(17,"Next steps & timeline")
+for i,(m,t) in enumerate([("Dec–Feb","Ethics, consent, data access"),("Jan–Mar","Feature engineering and model evaluation"),("Feb–Apr","Recommendations and app integration"),("Apr–May","User study and final report")]):
+    y=1.56+i*1.12
+    add_rect(s,.55,y,2.02,.94,TEAL,False)
+    tx(s,.65,y+.08,1.82,.78,m,24,WHITE,True,PP_ALIGN.CENTER)
+    tx(s,2.81,y+.08,6.53,.78,t,24,NAVY)
+callout(s,"Proposal schedule • 2026–2027")
+
+s=new_slide(18,"Conclusion & discussion")
+three(s,[("Built","Native tracking, journal and activities"),("Private","Encrypted local data; opt-in sharing"),("Next","Real-data evaluation and user study")])
+callout(s,"Can private insights improve usefulness?")
 
 # Metadata and save
 prs.core_properties.title="Mood Insight AI — Thesis Progress Presentation"
