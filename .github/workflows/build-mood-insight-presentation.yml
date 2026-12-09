@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install document libraries
-        run: python -m pip install --upgrade python-pptx python-docx Pillow requests
+        run: python -m pip install --upgrade python-pptx python-docx Pillow requests cairosvg
       - name: Generate presentation and speech
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
