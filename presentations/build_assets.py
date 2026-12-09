@@ -219,13 +219,19 @@ def tx(s,x,y,w,h,t,size=24,color=BODY,bold=False,align=PP_ALIGN.LEFT,valign=MSO_
     return add_text(s,x,y,w,h,t,size,color,bold,align=align,valign=valign,margin=.035)
 def box(s,x,y,w,h,fill=PANEL):
     return add_rect(s,x,y,w,h,fill,False)
+nav_return=[]
+nav_targets=[]
 def slide(n,title):
     s=prs.slides.add_slide(blank)
     s.background.fill.solid()
     s.background.fill.fore_color.rgb=rgb(BG)
     box(s,0,0,10,1.12,HEADER)
     tx(s,.48,.16,8.54,.79,title,32,WHITE,True,valign=MSO_ANCHOR.MIDDLE)
-    tx(s,9.0,.32,.53,.44,f"{n:02d}",24,ACC,True,PP_ALIGN.RIGHT)
+    marker=tx(s,9.0,.32,.53,.44,f"{n:02d}",24,ACC,True,PP_ALIGN.RIGHT)
+    nav_return.append(marker)
+    # Native PowerPoint click-to-advance fade; no autoplay or excessive effects.
+    transition=PptxElement("p:transition");transition.set("spd","med");transition.set("advClick","1")
+    transition.append(PptxElement("p:fade"));s._element.append(transition)
     return s
 def bullets(s,items,x=.65,y=1.65,w=8.65,h=4.8,size=26,gap=13):
     shape=s.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h))
@@ -276,12 +282,14 @@ def phone(s,name,x,y,w,h):
 def logo(s,key,x,y,w=.64,h=.64):
     # Devicon project marks; version pinned. Keep their original artwork.
     import cairosvg
-    names={"react":"react/react-original.svg","typescript":"typescript/typescript-original.svg","python":"python/python-original.svg","android":"android/android-original.svg","github":"github/github-original.svg"}
+    names={"react":"react/react-original.svg","typescript":"typescript/typescript-original.svg","python":"python/python-original.svg","android":"android/android-original.svg","github":"github/github-original.svg","expo":"expo/expo-original.svg","sqlite":"sqlite/sqlite-original.svg","scikit":"scikitlearn/scikitlearn-original.svg","flask":"flask/flask-original.svg"}
     path=ROOT/f"devicon-{key}.png"
     if not path.exists():
         url="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/"+names[key]
         response=requests.get(url,timeout=15);response.raise_for_status()
         cairosvg.svg2png(bytestring=response.content,write_to=str(path),output_width=160,output_height=160)
+    if key in ("expo","github","flask"):
+        add_rect(s,x-.035,y-.035,w+.07,h+.07,"E8ECEB",True)
     s.shapes.add_picture(str(path),Inches(x),Inches(y),width=Inches(w),height=Inches(h))
 def metric(s,x,y,w,value,label):
     box(s,x,y,w,1.93,PANEL)
@@ -289,6 +297,17 @@ def metric(s,x,y,w,value,label):
     tx(s,x+.20,y+1.03,w-.4,.76,label,24,BODY)
 def heading(s,x,y,w,t):
     tx(s,x,y,w,.57,t,26,ACC,True)
+def jump(s,x,y,w,h,label,target=None,url=None):
+    q=box(s,x,y,w,h,PANEL2)
+    labelshape=tx(s,x+.06,y+.035,w-.12,h-.07,label,24,ACC,True,PP_ALIGN.CENTER,MSO_ANCHOR.MIDDLE)
+    for shape in (q,labelshape):
+        if url: shape.click_action.hyperlink.address=url
+        elif target is not None: nav_targets.append((shape,target))
+    return labelshape
+
+def arrow(s,x,y,w=.45,h=.32):
+    q=s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW,Inches(x),Inches(y),Inches(w),Inches(h));q.fill.solid();q.fill.fore_color.rgb=rgb(ACC);q.line.fill.background()
+    return q
 
 s=slide(1,"Mood Insight AI")
 tx(s,.53,1.48,5.95,2.60,"Explainable, privacy-preserving mood pattern detection and activity recommendation",32,WHITE,True)
@@ -300,12 +319,14 @@ tx(s,.55,6.43,8.9,.53,"CPS6001  |  December 2026",24,ACC,True)
 s=slide(2,"Project overview")
 for i,(ic,h,d) in enumerate([("track","Track","Mood, sleep, movement and stress"),("insight","Understand","Personal patterns from recorded days"),("act","Act","Wellbeing activities with reasons")]):
     x=.55+i*3.03
-    glyph(s,x+.86,1.56,1.10,ic)
-    tx(s,x,2.91,2.84,.61,h,30,WHITE,True,PP_ALIGN.CENTER)
-    tx(s,x+.12,3.75,2.60,1.72,d,26,BODY,False,PP_ALIGN.CENTER)
-    if i<2:line(s,x+2.61,2.10,x+3.18,2.10,MUTED_LIGHT,1.7)
-box(s,.55,5.89,8.90,.66,PANEL2)
-tx(s,.72,5.99,8.56,.49,"Local-first tracking • Non-clinical support",24,ACC,True,PP_ALIGN.CENTER)
+    glyph(s,x+.86,1.51,1.13,ic)
+    tx(s,x,2.81,2.84,.61,h,30,WHITE,True,PP_ALIGN.CENTER)
+    tx(s,x+.12,3.58,2.60,1.40,d,26,BODY,False,PP_ALIGN.CENTER)
+    if i<2:arrow(s,x+2.60,2.02,.55,.30)
+tx(s,.55,5.25,8.9,.52,"Explore the presentation",26,WHITE,True)
+for i,(label,target) in enumerate([("Research",4),("Method",6),("Results",8),("App demo",11)]):
+    jump(s,.55+i*2.27,5.88,2.10,.76,label,target=target)
+foot(s,"Click a section; click slide number to return.",y=6.85)
 
 s=slide(3,"Background & motivation")
 tx(s,.57,1.45,8.86,.59,"Australian mental health statistics",26,WHITE,True)
@@ -333,39 +354,56 @@ tx(s,.78,1.62,8.44,.88,"Aim: explain personal mood patterns and recommend activi
 bullets(s,["Review literature and ethics","Collect consented daily logs","Compare interpretable ML models","Generate explainable recommendations","Evaluate with 30+ participants (planned)"],y=2.92,h=3.87,size=26,gap=12)
 
 s=slide(6,"Methodology & scope")
-for i,(n,h,d) in enumerate([("01","Review","Literature and ethics"),("02","Prepare","Consented daily records"),("03","Build","Features and ML tests"),("04","Evaluate","App and user study")]):
-    x=.55+(i%2)*4.55;y=1.47+(i//2)*2.34
-    box(s,x,y,4.34,2.11,PANEL)
-    tx(s,x+.18,y+.13,.78,.64,n,30,ACC,True)
-    tx(s,x+1.09,y+.14,3.04,.60,h,28,WHITE,True)
-    tx(s,x+.22,y+.98,3.90,.89,d,24,BODY)
-for i,(key,name) in enumerate([("react","React Native"),("python","Python")]):
-    x=.68+i*4.39
-    logo(s,key,x,6.32,.56,.56);tx(s,x+.76,6.36,3.37,.49,name,24,BODY)
-    
+tx(s,.55,1.43,8.9,.57,"Research-to-prototype workflow",26,WHITE,True)
+for i,(n,ic,h,d) in enumerate([("01","data","Review","Literature & ethics"),("02","track","Prepare","Consented records"),("03","insight","Build","Features & ML"),("04","check","Evaluate","App & user study")]):
+    x=.55+i*2.27
+    glyph(s,x+.52,2.14,1.05,ic)
+    tx(s,x,3.35,2.10,.51,n,24,ACC,True,PP_ALIGN.CENTER)
+    tx(s,x,3.96,2.10,.60,h,28,WHITE,True,PP_ALIGN.CENTER)
+    tx(s,x+.05,4.68,2.00,1.26,d,24,BODY,False,PP_ALIGN.CENTER)
+    if i<3:arrow(s,x+1.92,2.52,.42,.27)
+box(s,.55,6.28,8.9,.75,PANEL2)
+tx(s,.72,6.40,8.56,.50,"External benchmark complete; user study planned.",24,ACC,True,PP_ALIGN.CENTER)
+
 s=slide(7,"System architecture")
-# Central architecture diagram, with a separately identified optional API.
-for i,(key,title) in enumerate([("react","React Native / Expo"),("typescript","TypeScript insights"),(None,"SQLCipher + SecureStore")]):
-    y=1.54+i*1.33
-    box(s,.60,y,5.85,1.05,PANEL)
-    if key:logo(s,key,.77,y+.21,.62,.62)
-    else:glyph(s,.72,y+.13,.76,"data")
-    tx(s,1.55,y+.18,4.71,.75,title,24,WHITE,True,valign=MSO_ANCHOR.MIDDLE)
-    if i<2:line(s,3.53,y+1.05,3.53,y+1.33,ACC,2)
-box(s,6.75,2.87,2.70,2.38,PANEL2)
-tx(s,6.95,3.01,2.30,.62,"Optional API",25,ACC,True)
-tx(s,6.95,3.78,2.30,1.26,"Flask\nExplicit consent",24,BODY)
-line(s,6.45,3.38,6.75,3.38,MUTED_LIGHT,1.8)
-logo(s,"python",.76,5.79,.60,.60)
-tx(s,1.57,5.78,7.77,.75,"Separate Python / scikit-learn research pipeline",24,BODY)
-foot(s,"Local vault stays on the phone")
+# App-local trust boundary and separately labelled optional research API.
+tx(s,.60,1.39,5.65,.52,"On-device",26,ACC,True)
+for i,(key,title) in enumerate([("react","React Native / Expo"),("typescript","TypeScript insights"),("sqlite","SQLCipher + SecureStore")]):
+    y=2.01+i*1.13
+    box(s,.60,y,5.80,.93,PANEL)
+    logo(s,key,.78,y+.15,.62,.62)
+    if key=="react":logo(s,"expo",5.59,y+.15,.58,.58)
+    tx(s,1.58,y+.14,3.91 if key=="react" else 4.60,.68,title,24,WHITE,True,valign=MSO_ANCHOR.MIDDLE)
+    if i<2:line(s,3.50,y+.93,3.50,y+1.13,ACC,2)
+box(s,6.70,2.63,2.75,2.50,PANEL2)
+logo(s,"flask",6.90,2.83,.63,.63)
+tx(s,7.71,2.86,1.53,.54,"Flask",25,ACC,True)
+tx(s,6.90,3.64,2.32,1.25,"Optional API\nExplicit consent",24,BODY)
+line(s,6.4,3.50,6.70,3.50,MUTED_LIGHT,1.8)
+box(s,.60,5.77,8.85,.94,PANEL)
+logo(s,"python",.77,5.92,.62,.62)
+logo(s,"scikit",1.58,5.92,.62,.62)
+tx(s,2.40,5.99,6.80,.55,"Separate research pipeline",26,WHITE,True)
+foot(s,"Local vault stays on the phone.",y=6.87)
 
 s=slide(8,"Real data & feature engineering")
-tx(s,.55,1.46,8.88,.59,"PMData (2020) • Published real participant records",26,WHITE,True)
-for i,(v,l) in enumerate([("16","Participants"),("1,728","Valid mood days"),("1,420","Next-day pairs")]):metric(s,.55+i*3.03,2.23,2.85,v,l)
-heading(s,.60,4.53,8.77,"Features")
-bullets(s,["Mood, sleep, activity and stress","Complete consecutive-day observations"],y=5.20,h=1.25,size=24,gap=6)
-foot(s,"External cohort • Research use only")
+tx(s,.55,1.43,8.9,.57,"PMData (2020) • 16 real participants",26,WHITE,True)
+# Data filtering funnel: observed counts, not illustrative numbers.
+for i,(v,lab) in enumerate([("1,747","Raw reports"),("1,728","Valid days"),("1,420","Next-day pairs")]):
+    x=.55+i*3.03
+    box(s,x,2.07,2.85,1.30,PANEL)
+    tx(s,x+.13,2.15,2.59,.60,v,32,ACC,True,PP_ALIGN.CENTER)
+    tx(s,x+.10,2.84,2.65,.47,lab,24,BODY,False,PP_ALIGN.CENTER)
+    if i<2:arrow(s,x+2.78,2.57,.37,.24)
+heading(s,.56,3.67,8.89,"Target mood distribution (n = 1,420)")
+for i,(m,count) in enumerate([(1,13),(2,102),(3,890),(4,391),(5,24)]):
+    y=4.33+i*.42
+    tx(s,.57,y,1.22,.40,f"Mood {m}",24,BODY)
+    box(s,1.95,y+.09,5.81,.17,PANEL)
+    box(s,1.95,y+.09,5.81*count/890,.17,ACC if m==3 else MUTED_LIGHT)
+    tx(s,7.92,y,1.5,.40,str(count),24,WHITE,True,PP_ALIGN.RIGHT)
+tx(s,.56,6.55,6.74,.60,"Class imbalance • External cohort",24,GOLD2,True)
+jump(s,7.43,6.53,2.02,.64,"Data source",url="https://datasets.simula.no/pmdata/")
 
 s=slide(9,"Real-data model results")
 # Four model rows and one persistence baseline, aligned numeric columns.
@@ -385,15 +423,21 @@ for i,(name,val,col) in enumerate([("App model",75.83,ACC),("Baseline",76.25,GOL
     box(s,2.95,y+.08,4.66,.26,PANEL)
     box(s,2.95,y+.08,4.66*val/100,.26,col)
     tx(s,7.78,y,1.62,.50,f"{val:.2f}%",24,col,True,PP_ALIGN.RIGHT)
-foot(s,"App model below baseline; 80% target not met.",GOLD2)
+tx(s,.55,6.64,6.67,.70,"App below baseline; 80% target unmet.",24,GOLD2,True)
+jump(s,7.43,6.59,2.02,.64,"ML evidence",url="https://github.com/RlM100always/Mood-Insight-AI/blob/main/research/PMDATA_EXTERNAL_RESULTS.json")
 
 s=slide(10,"Explainability & recommendations")
-for i,(ic,h,d) in enumerate([("insight","Personal patterns","Requires enough recorded history"),("act","Rank activities","Focus, time and preferences"),("check","Feedback","Record activity feedback locally")]):
-    y=1.49+i*1.53
-    glyph(s,.61,y+.08,1.04,ic)
-    tx(s,1.94,y+.06,3.44,.67,h,28,WHITE,True)
-    tx(s,5.47,y+.08,3.94,1.15,d,24,BODY)
-foot(s,"No diagnosis or causal claim")
+tx(s,.56,1.44,8.89,.54,"Local reasoning and recommendation loop",26,WHITE,True)
+for i,(ic,h,d) in enumerate([("track","Observe","Recorded mood, sleep and movement"),("insight","Explain","Personal patterns; enough history required"),("act","Recommend","Activity ranking by context and time")]):
+    x=.55+i*3.03
+    glyph(s,x+.87,2.07,1.10,ic)
+    tx(s,x,3.36,2.85,.57,h,26,ACC,True,PP_ALIGN.CENTER)
+    tx(s,x+.12,4.05,2.61,1.47,d,24,BODY,False,PP_ALIGN.CENTER)
+    if i<2:arrow(s,x+2.61,2.48,.55,.29)
+box(s,.55,5.78,8.90,.90,PANEL2)
+glyph(s,.75,5.88,.66,"check")
+tx(s,1.62,5.98,7.57,.55,"Feedback is stored locally for future ranking.",24,WHITE,True)
+foot(s,"No diagnosis or causal claim.",y=6.88)
 
 s=slide(11,"Android: saved check-in")
 phone(s,"android-edit-return.png",.65,1.45,3.56,5.18)
@@ -421,12 +465,14 @@ tx(s,3.89,6.30,3.12,.53,"QA progress",24,WHITE,True,PP_ALIGN.CENTER)
 foot(s,"No live prediction; controlled QA only.",y=6.92)
 
 s=slide(14,"Android: encrypted backup")
-phone(s,"android-backup-export.png",.60,1.45,3.35,4.80)
-phone(s,"android-backup-restore.png",4.00,1.45,3.35,4.80)
-tx(s,.63,6.33,3.26,.51,"Export prepared",24,ACC,True,PP_ALIGN.CENTER)
-tx(s,4.01,6.33,3.32,.51,"Restore complete",24,ACC,True,PP_ALIGN.CENTER)
-bullets(s,["SQLCipher","Keychain / keystore","Wrong password rejected"],x=7.50,y=1.88,w=1.94,h=4.12,size=24,gap=10)
-foot(s,"Real backup QA output; test records only.",y=6.92)
+phone(s,"android-backup-export.png",.59,1.43,3.37,4.71)
+phone(s,"android-backup-restore.png",4.00,1.43,3.37,4.71)
+glyph(s,7.86,1.53,1.08,"lock")
+tx(s,7.52,2.82,1.86,.79,"Protected vault",24,ACC,True,PP_ALIGN.CENTER)
+tx(s,7.52,3.76,1.86,1.83,"Wrong passphrase rejected",24,BODY,False,PP_ALIGN.CENTER)
+tx(s,.62,6.22,3.31,.54,"Export prepared",24,ACC,True,PP_ALIGN.CENTER)
+tx(s,4.03,6.22,3.31,.54,"Restore complete",24,ACC,True,PP_ALIGN.CENTER)
+foot(s,"Real backup QA output; test records only.",y=6.88)
 
 s=slide(15,"Progress & verification")
 logo(s,"android",.62,1.55,.74,.74)
@@ -435,7 +481,9 @@ bullets(s,["Check-in save and restart persistence","Activity completion and back
 box(s,.55,5.12,8.90,1.31,PANEL)
 tx(s,.76,5.24,2.01,.63,"Open items",25,GOLD2,True)
 tx(s,2.98,5.23,6.19,1.04,"Tab-bar overlap; iOS acceptance; security checks",24,BODY)
-foot(s,"Android run 48133411793 • 8 December 2026")
+logo(s,"github",.62,6.60,.57,.57)
+tx(s,1.38,6.68,5.70,.50,"Android run 48133411793",24,MUTED_LIGHT)
+jump(s,7.38,6.57,2.07,.65,"Test logs",url="https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411793")
 
 s=slide(16,"Challenges & limitations")
 for i,(h,d) in enumerate([("Data access","Australian cohort approval"),("iOS","Functional and device checks"),("Security","Dependency audit remediation"),("Research","80% accuracy target not met")]):
@@ -446,13 +494,16 @@ for i,(h,d) in enumerate([("Data access","Australian cohort approval"),("iOS","F
 foot(s,"Research validation remains open",GOLD2)
 
 s=slide(17,"Next steps & timeline")
-for i,(m,t) in enumerate([("Dec–Feb","Ethics, consent and data access"),("Jan–Mar","Feature engineering and model evaluation"),("Feb–Apr","Recommendations and app integration"),("Apr–May","User study and final report")]):
-    y=1.60+i*1.18
-    circle(s,.67,y+.28,.29,ACC)
-    if i<3:line(s,.815,y+.57,.815,y+1.46,MUTED_LIGHT,1.5)
-    tx(s,1.19,y+.10,2.27,.66,m,26,ACC,True)
-    tx(s,3.53,y+.08,5.84,.96,t,25,BODY)
-foot(s,"Proposal schedule • 2026–2027")
+tx(s,.56,1.42,8.88,.57,"Planned research schedule",26,WHITE,True)
+# Gantt-style visual, month-level dates match the proposal's stated ranges.
+for i,month in enumerate(["Dec","Jan","Feb","Mar","Apr","May"]):
+    tx(s,4.04+i*.89,2.16,.85,.48,month,24,MUTED_LIGHT,True,PP_ALIGN.CENTER)
+for i,(label,start,end) in enumerate([("Ethics & data access",0,2),("ML evaluation",1,3),("App integration",2,4),("User study & report",4,5)]):
+    y=2.83+i*.87
+    tx(s,.56,y,3.42,.64,label,25,BODY,True)
+    for j in range(6):box(s,4.04+j*.89,y+.12,.84,.38,PANEL)
+    for j in range(start,end+1):box(s,4.04+j*.89,y+.12,.84,.38,ACC if i<3 else GOLD2)
+foot(s,"Proposal schedule • December 2026 – May 2027")
 
 s=slide(18,"Conclusion & discussion")
 for i,(ic,h,d) in enumerate([("check","Built","Native tracking, journal and activities"),("lock","Private","Encrypted data and opt-in sharing"),("insight","Next","Australian validation and user study")]):
@@ -462,6 +513,12 @@ for i,(ic,h,d) in enumerate([("check","Built","Native tracking, journal and acti
     tx(s,3.98,y+.05,5.45,.98,d,25,BODY)
 box(s,.55,5.72,8.90,1.06,PANEL2)
 tx(s,.76,5.90,8.48,.76,"Can private insights improve usefulness?",28,WHITE,True,PP_ALIGN.CENTER)
+# Resolve internal slide links after all slides exist.
+for marker in nav_return:
+    marker.click_action.target_slide=prs.slides[1]
+for shape,target in nav_targets:
+    shape.click_action.target_slide=prs.slides[target-1]
+
 
 # Metadata and save
 prs.core_properties.title="Mood Insight AI — Thesis Progress Presentation"
@@ -478,7 +535,7 @@ speech = [
 ("Slide 5 — Aim and objectives", "0:55", """The overall aim is to build an explainable AI tool that detects personal mood patterns and recommends wellbeing exercises based on those patterns. The proposal sets out five main objectives. First, review research on mood modelling, explainable AI and privacy-preserving systems. Second, collect authentic mood records from volunteers who have given informed consent, subject to ethics approval. Third, engineer features and compare the selected machine-learning models. Fourth, create a recommendation system that returns three activities with a reason, difficulty and duration. Finally, integrate the module into the mobile application and evaluate technical performance and user perception with at least 30 participants. These are research objectives; several still depend on approvals and data access."""),
 ("Slide 6 — Methodology and project scope", "1:00", """The project combines software development with a planned research evaluation. The proposal uses two-week agile development sprints, with a working increment and code review at the end of each sprint. The work is organised around literature and requirements, data preparation, model development, recommendation design, application integration and evaluation. The current codebase uses React Native and Expo for the native mobile application, TypeScript for on-device logic, SQLCipher for encrypted local storage, and an optional Flask service. Python and scikit-learn are used in the separate research model pipeline. GitHub is used for version control and automated checks. A key scope decision is that the optional Flask service is not required for normal offline use."""),
 ("Slide 7 — System architecture", "1:05", """The architecture has changed as the prototype has developed. In the current implementation, the React Native application handles the user interface and local workflows. TypeScript modules calculate personal summaries and rank activities. Mood entries and activity records are stored in a local SQLite database protected by SQLCipher, with the database key held through the device's secure storage. There is also an optional Flask API. It is a separate developer-operated service, not a server that can directly read the phone's encrypted database. The mobile user must open the optional bridge and choose to send a numerical entry. Journal notes and context tags are not automatically uploaded. Research model training remains a separate process using approved data in a controlled environment."""),
-("Slide 8 — Data and feature engineering", "1:00", """I used PMData, a published non-commercial research dataset from Thambawita and colleagues in 2020. It includes real daily observations collected over roughly five months from sixteen people. The successful run retrieved forty-eight source files from a pinned mirror because selective access to the original archive was unavailable. From 1,747 wellness reports, the pipeline excluded three invalid mood or date rows and sixteen repeated calendar-day rows, leaving 1,728 unique days. There were 1,420 complete next-day pairs. Mood and sleep came from the wellness reports. The stress rating was reversed to match the app scale, and Fitbit moderate plus vigorous activity minutes were used as a movement proxy, not as self-reported exercise. Missing predictors were not invented. This is an external cohort and not an Australian sample."""),
+("Slide 8 — Data and feature engineering", "1:00", """I used PMData, a published non-commercial research dataset from Thambawita and colleagues in 2020. It includes real daily observations collected over roughly five months from sixteen people. The successful run retrieved forty-eight source files from a pinned mirror because selective access to the original archive was unavailable. From 1,747 wellness reports, the pipeline excluded three invalid mood or date rows and sixteen repeated calendar-day rows, leaving 1,728 unique days. There were 1,420 complete next-day pairs. The target mood distribution is highly imbalanced: 13 in class one, 102 in class two, 890 in class three, 391 in class four and 24 in class five. This is why accuracy must be interpreted alongside macro F1. Mood and sleep came from the wellness reports. The stress rating was reversed to match the app scale, and Fitbit moderate plus vigorous activity minutes were used as a movement proxy, not as self-reported exercise. Missing predictors were not invented. This is an external cohort and not an Australian sample."""),
 ("Slide 9 — Machine-learning strategy", "1:15", """The table reports real held-out accuracies from the benchmark run on 9 December 2026. Leave-one-participant-out testing gave 63.52 per cent for logistic regression, 67.18 for decision tree, 67.46 for random forest and 66.41 for MLP. The previous-mood baseline was 68.80 per cent, higher than each learned model. In the within-participant chronological split, logistic regression reached 74.91 per cent versus 72.16 per cent for persistence, but its macro F1 was lower, 0.289 versus 0.351. I also ran the actual TypeScript model used in the app against these real histories outside the native interface. Twelve people had evaluable histories and provided 240 held-out pairs. Its accuracy was 75.83 per cent versus 76.25 per cent for its majority baseline; its mean absolute error was 0.25 versus 0.2375. Two histories passed the app's gate, ten did not and four lacked variation. These results are exploratory; no population model is being deployed."""),
 ("Slide 10 — Explainability and recommendations", "0:55", """The recommendation system is designed to make each suggestion understandable. It can return three activities and show why an option may fit, how difficult it is and how long it may take. The current activity library contains guided routines for situations such as overthinking, stress, low motivation, loneliness, sleep difficulty, conflict and money worries. Ranking can consider the user's selected focus, available time, recent check-ins and earlier feedback. The app can also record whether an activity was helpful and, optionally, a mood score after completing it. These records can inform future ranking. The explanations are descriptive. A pattern in a person's entries does not prove that one factor caused a mood change, and the application does not diagnose a condition."""),
 ("Slide 11 — Prototype: daily check-in", "0:50", """This is a genuine Android emulator capture after a controlled check-in, rather than an invented mockup. The test saved a mood of three out of five and the dashboard shows one recorded day. The native test also confirmed that the journal entry was editable and persisted across a process restart. These are software QA inputs, not participant research."""),
@@ -494,7 +551,7 @@ speech = [
 references = [
 "Screenshot evidence audit: https://github.com/RlM100always/Mood-Insight-AI/blob/main/presentations/THESIS_EVIDENCE_AUDIT.md",
 "Android evidence: https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411793/artifacts/16200459289",
-"Technology logos: Devicon v2.17.0 (https://github.com/devicons/devicon). Brand marks used for technology identification.",
+"Technology logos: Devicon v2.17.0 (https://github.com/devicons/devicon), including React, Expo, TypeScript, SQLite, Flask, Python, scikit-learn, Android and GitHub. SQLite logo identifies the database technology family, not a SQLCipher brand mark.",
 "Thambawita, V. et al. (2020). PMData: A Sports Logging Dataset. ACM MMSys. https://doi.org/10.1145/3339825.3394926 (CC BY-NC 4.0).",
 "External benchmark evidence, 9 December 2026: https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48224807985",
 "Baumel, A., Muench, F., Edan, S. and Kane, J.M. (2019). ‘Objective user engagement with mental health apps: systematic search and panel-based usage analysis’. Journal of Medical Internet Research, 21(9), e14567.",
