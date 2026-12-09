@@ -1,21 +1,35 @@
 # Mood Insight AI — CPS6001 thesis progress presentation
 
+Updated 9 December 2026. Latest presentation and speech generated in [successful build 48232144812](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48232144812).
+
 ## Deliverables
 
-- `Mood_Insight_AI_Thesis_Progress_Presentation.pptx` — 18 editable slides, 4:3, white canvas, coloured title bands, Times New Roman.
-- `Mood_Insight_AI_Presentation_Speech.docx` — matching slide-by-slide speaker script.
+- [Editable 18-slide PowerPoint](Mood_Insight_AI_Thesis_Progress_Presentation.pptx): 4:3, charcoal theme, Times New Roman, headings 32 pt, editable body text at least 24 pt; diagrams, actual data charts, technology logos, clickable navigation and fade transitions.
+- [Matching presentation speech](Mood_Insight_AI_Presentation_Speech.docx).
+- [Reproducible presentation generator](build_assets.py).
+- [Evidence audit](THESIS_EVIDENCE_AUDIT.md): distinction between authentic screenshots, controlled QA outputs and research validation. The image hash table refers to the earlier audited version; the current deck additionally includes original controlled-QA screenshots from the same artifact.
+- [Complete rendered presentation and speech, slide images and layout report](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48232144812/artifacts/16249863419) (GitHub Actions artifact; retention applies).
 
-## Verified evidence (8 December 2026)
+## Research evidence
 
-- [Android APK build and emulator E2E](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411793): passed, commit 21f52208. APK signature verification, consent, encrypted check-in persistence, journal editing, guided activity, feedback control, progress and storage diagnostics passed. Encrypted backup export, correct-password restore, same-day conflict preservation, wrong-password rejection and corrupted-ciphertext rejection also passed.
-- [React Native checks](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411938): passed.
-- [CodeQL](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133412087): passed. This is not a certification of security.
-- [Android screenshot artifact](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411793/artifacts/16200459289): the presentation uses only the six named non-QA screenshots captured before test check-in entry. No generated mood history, simulated model scores or participant records appear in the presentation.
-- [iOS build and launch](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133268316): passed at commit 52eeaa84. The [subsequent run](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411824) did not complete successfully; iOS functional acceptance remains unverified.
-- [ABS National Study of Mental Health and Wellbeing 2020–2022](https://www.abs.gov.au/statistics/health/mental-health/national-study-mental-health-and-wellbeing/2020-2022): real population-level statistics used for background, not training or evaluation.
+- [PMData external benchmark methodology](../research/PMDATA_EXTERNAL_BENCHMARK.md).
+- [Aggregate model metrics and confusion matrices](../research/PMDATA_EXTERNAL_RESULTS.json).
+- [Training and evaluation pipeline](../research/pmdata_external_benchmark.py) and [actual native model evaluation runner](../research/pmdata_app_eval.mjs).
+- [Successful benchmark run](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48224807985).
+- Real published observations: 16 participants, 1,728 unique valid mood days, 1,420 complete consecutive-day pairs. The exact personal-model module was evaluated offline on 240 held-out pairs from 12 evaluable participants: accuracy 75.83%, majority baseline 76.25%. The proposed 80% target was not achieved. PMData is an external non-Australian cohort, not clinical validation. Raw individual records and fitted weights are not committed.
+- [ABS population statistics 2020–2022](https://www.abs.gov.au/statistics/health/mental-health/national-study-mental-health-and-wellbeing/2020-2022): background only, not individual-level training data.
 
-## Remaining research and release requirements
+## Application evidence
 
-No approved individual-level Australian longitudinal mood dataset is available in the repository. No real-participant prediction performance, clinical outcome or user-study result is claimed. Approved data access, ethics and secondary-use permission are required before running the guarded research pipeline. Internal QA uses controlled software-test inputs only, not human research data. Full iOS functional checks, physical-device testing, independent security review and verified dependency remediation remain open.
+- [Android native functional test](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411793) and [original screenshot artifact](https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411793/artifacts/16200459289).
+- [Android APK release downloads](https://github.com/RlM100always/Mood-Insight-AI/releases).
+- Actual emulator screenshots show empty-state and controlled-QA outputs, explicitly distinguished from participant observations. Functional tests covered encrypted check-in persistence, journal editing, activity completion, backup export and restore, wrong-passphrase rejection and corrupted backup rejection.
+- Android system navigation overlap was found in the screenshot audit. Full iOS functional acceptance, physical-device testing and independent security assessment remain open.
 
-The generator `build_assets.py` uses the recorded Android artifact and regenerates both deliverables. The student name, registration number and supervisor details must be supplied before submission.
+## Presentation use
+
+In PowerPoint Slide Show mode, click the section buttons on slide 2 to jump to sections, and click the slide number to return to the overview. Data source, ML evidence and test log links open the relevant sources. The deck uses click-to-advance fade transitions. Google Slides may convert some effects.
+
+Technology marks are from [Devicon v2.17.0](https://github.com/devicons/devicon). The SQLite mark denotes the database technology family, not a SQLCipher brand mark.
+
+Before submission, fill in student name, registration number and supervisor details. Australian cohort approval, the planned participant study, explanation evaluation and full release acceptance remain incomplete. Do not describe the external benchmark as a validated Australian or production model.
