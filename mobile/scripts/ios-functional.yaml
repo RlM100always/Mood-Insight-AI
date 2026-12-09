@@ -1,0 +1,80 @@
+appId: app.moodinsight.mobile
+---
+- launchApp
+- assertVisible: "Your space, your pace."
+- assertNotVisible: ".*required entitlement.*"
+- scrollUntilVisible:
+    element: ".*I am 18 or older.*"
+    direction: DOWN
+- tapOn: ".*I am 18 or older.*"
+- scrollUntilVisible:
+    element: "Enter my private space"
+    direction: DOWN
+- tapOn: "Enter my private space"
+- extendedWaitUntil:
+    visible: "How are you feeling?"
+    timeout: 30000
+- takeScreenshot: ios-today-empty
+- tapOn: "Journal tab"
+- assertVisible: "Your story, your words"
+- takeScreenshot: ios-journal-empty
+- tapOn: "Patterns tab"
+- assertVisible: "A picture of your patterns"
+- tapOn: "Today tab"
+- scrollUntilVisible:
+    element: "Okay"
+    direction: DOWN
+- tapOn: "Okay"
+- scrollUntilVisible:
+    element: "Save private check-in"
+    direction: DOWN
+- tapOn: "Save private check-in"
+- extendedWaitUntil:
+    visible: "Saved on your device"
+    timeout: 30000
+- tapOn: "OK"
+- tapOn: "Journal tab"
+- scrollUntilVisible:
+    element: "Edit"
+    direction: DOWN
+- tapOn: "Edit"
+- assertVisible: "How are you feeling?"
+- stopApp
+- launchApp
+- assertVisible: "How are you feeling?"
+- tapOn: "Journal tab"
+- scrollUntilVisible:
+    element: "Edit"
+    direction: DOWN
+- tapOn: "Activities tab"
+- assertVisible: "Small actions, real choices"
+- scrollUntilVisible:
+    element: "See guided steps"
+    direction: DOWN
+- tapOn:
+    text: "See guided steps"
+    index: 0
+- scrollUntilVisible:
+    element: "I completed or tried this"
+    direction: DOWN
+- tapOn: "I completed or tried this"
+- extendedWaitUntil:
+    visible: "Saved locally"
+    timeout: 30000
+- tapOn: "OK"
+- scrollUntilVisible:
+    element: ".*Helpful.*"
+    direction: DOWN
+- tapOn: ".*Helpful.*"
+- tapOn: "Progress tab"
+- assertVisible: "Your wellbeing journey"
+- tapOn: "Privacy tab"
+- assertVisible: "Your data. Your choice."
+- scrollUntilVisible:
+    element: "Check app features"
+    direction: DOWN
+- tapOn: "Check app features"
+- extendedWaitUntil:
+    visible: "PASS:.*SQLCipher.*"
+    timeout: 30000
+- takeScreenshot: ios-storage-diagnostics
