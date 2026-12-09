@@ -1,0 +1,45 @@
+name: Moderate dependency remediation candidate
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/moderate-dependency-remediation.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Try a scoped patched minimatch override in isolation
+        working-directory: mobile
+        run: |
+          mkdir -p remediation
+          npm pkg set 'overrides.@expo/fingerprint.minimatch=^11.0.8'
+          npm install --package-lock-only --ignore-scripts --no-fund
+          npm ci --no-audit --no-fund
+          cp package.json package-lock.json remediation/
+      - name: Check all reported vulnerabilities and Expo compatibility
+        working-directory: mobile
+        run: |
+          npm audit --json > remediation/audit.json || true
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const r=JSON.parse(fs.readFileSync('remediation/audit.json','utf8'));
+          if(!r.metadata?.vulnerabilities) throw Error('Audit metadata missing');
+          console.log(r.metadata.vulnerabilities);
+          if(r.metadata.vulnerabilities.total) throw Error('Unresolved vulnerability findings');
+          NODE
+          npm run typecheck
+          npm test
+          npm run bundle:android
+          npx expo prebuild --platform android --no-install --non-interactive
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moderate-remediation-candidate
+          path: mobile/remediation/
