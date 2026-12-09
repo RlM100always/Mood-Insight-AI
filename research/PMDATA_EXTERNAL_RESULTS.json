@@ -1,0 +1,574 @@
+{
+  "source": "PMData (Thambawita et al., 2020)",
+  "doi": "10.1145/3339825.3394926",
+  "source_url": "https://datasets.simula.no/pmdata/",
+  "license": "CC BY-NC 4.0 (research and teaching only)",
+  "download_source": "https://huggingface.co/datasets/aai530-group6/pmdata/resolve/2c97bcd6713edd075e1d88fa8401ca0b881c9464/",
+  "dataset_is_real": true,
+  "australian_sample": false,
+  "research_only": true,
+  "not_for_production": true,
+  "downloaded_files": 48,
+  "input_manifest_sha256": "72a6b8d6bda6ec8a653b738b921700bfac8d92208a7c5acabaef2a40fecd73c2",
+  "counts": {
+    "raw_wellness_rows": 1747,
+    "invalid_mood_or_date_rows": 3,
+    "duplicate_day_rows": 16,
+    "unique_mood_days": 1728,
+    "participants_with_mood": 16,
+    "complete_consecutive_pairs": 1420,
+    "participants_with_pairs": 16,
+    "target_class_counts": {
+      "1": 13,
+      "2": 102,
+      "3": 890,
+      "4": 391,
+      "5": 24
+    }
+  },
+  "pooled_research": {
+    "leave_one_participant_out": {
+      "test_pairs": 1420,
+      "folds": 16,
+      "metrics": {
+        "Logistic regression": {
+          "accuracy": 0.6352112676056338,
+          "macro_f1": 0.22042435488074044,
+          "mae": 0.39647887323943665,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              86,
+              16,
+              0
+            ],
+            [
+              0,
+              0,
+              799,
+              91,
+              0
+            ],
+            [
+              0,
+              0,
+              288,
+              103,
+              0
+            ],
+            [
+              0,
+              0,
+              16,
+              8,
+              0
+            ]
+          ]
+        },
+        "Decision tree": {
+          "accuracy": 0.671830985915493,
+          "macro_f1": 0.26310149003969874,
+          "mae": 0.3654929577464789,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              84,
+              17,
+              0
+            ],
+            [
+              4,
+              3,
+              750,
+              133,
+              0
+            ],
+            [
+              2,
+              0,
+              185,
+              204,
+              0
+            ],
+            [
+              0,
+              0,
+              15,
+              9,
+              0
+            ]
+          ]
+        },
+        "Random forest": {
+          "accuracy": 0.6746478873239437,
+          "macro_f1": 0.2584059215062691,
+          "mae": 0.3563380281690141,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              85,
+              17,
+              0
+            ],
+            [
+              0,
+              0,
+              775,
+              115,
+              0
+            ],
+            [
+              0,
+              0,
+              208,
+              183,
+              0
+            ],
+            [
+              0,
+              0,
+              14,
+              10,
+              0
+            ]
+          ]
+        },
+        "MLP": {
+          "accuracy": 0.6640845070422535,
+          "macro_f1": 0.2718742322023594,
+          "mae": 0.3683098591549296,
+          "confusion_matrix": [
+            [
+              0,
+              3,
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              7,
+              76,
+              19,
+              0
+            ],
+            [
+              1,
+              5,
+              777,
+              107,
+              0
+            ],
+            [
+              0,
+              2,
+              230,
+              159,
+              0
+            ],
+            [
+              0,
+              0,
+              14,
+              10,
+              0
+            ]
+          ]
+        },
+        "Majority baseline": {
+          "accuracy": 0.6267605633802817,
+          "macro_f1": 0.15411255411255412,
+          "mae": 0.39929577464788735,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              102,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              890,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              391,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              24,
+              0,
+              0
+            ]
+          ]
+        },
+        "Previous mood baseline": {
+          "accuracy": 0.6880281690140845,
+          "macro_f1": 0.4007752110805396,
+          "mae": 0.36126760563380284,
+          "confusion_matrix": [
+            [
+              3,
+              6,
+              4,
+              0,
+              0
+            ],
+            [
+              4,
+              25,
+              53,
+              18,
+              2
+            ],
+            [
+              2,
+              58,
+              701,
+              117,
+              12
+            ],
+            [
+              1,
+              14,
+              123,
+              246,
+              7
+            ],
+            [
+              0,
+              2,
+              10,
+              10,
+              2
+            ]
+          ]
+        }
+      }
+    },
+    "within_participant_chronological_80_20": {
+      "test_pairs": 291,
+      "folds": 1,
+      "metrics": {
+        "Logistic regression": {
+          "accuracy": 0.7491408934707904,
+          "macro_f1": 0.28904186046511626,
+          "mae": 0.26804123711340205,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              22,
+              3,
+              0
+            ],
+            [
+              0,
+              0,
+              180,
+              15,
+              0
+            ],
+            [
+              0,
+              0,
+              31,
+              38,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "Decision tree": {
+          "accuracy": 0.738831615120275,
+          "macro_f1": 0.2886289357598271,
+          "mae": 0.281786941580756,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              22,
+              3,
+              0
+            ],
+            [
+              1,
+              0,
+              174,
+              20,
+              0
+            ],
+            [
+              0,
+              0,
+              28,
+              41,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "Random forest": {
+          "accuracy": 0.738831615120275,
+          "macro_f1": 0.2856470588235294,
+          "mae": 0.27835051546391754,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              22,
+              3,
+              0
+            ],
+            [
+              0,
+              0,
+              176,
+              19,
+              0
+            ],
+            [
+              0,
+              0,
+              30,
+              39,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "MLP": {
+          "accuracy": 0.738831615120275,
+          "macro_f1": 0.2876220381498926,
+          "mae": 0.27835051546391754,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              22,
+              3,
+              0
+            ],
+            [
+              0,
+              1,
+              175,
+              19,
+              0
+            ],
+            [
+              0,
+              0,
+              29,
+              40,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "Majority baseline": {
+          "accuracy": 0.6701030927835051,
+          "macro_f1": 0.16049382716049382,
+          "mae": 0.33676975945017185,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              25,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              195,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              69,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "Previous mood baseline": {
+          "accuracy": 0.7216494845360825,
+          "macro_f1": 0.3508310178108099,
+          "mae": 0.3024054982817869,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              14,
+              3,
+              0
+            ],
+            [
+              0,
+              14,
+              161,
+              20,
+              0
+            ],
+            [
+              0,
+              2,
+              25,
+              41,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "actual_app_model": {
+    "module": "mobile/src/ml/personal.ts",
+    "participants": 16,
+    "evaluated_participants": 12,
+    "holdout_pairs": 240,
+    "status_counts": {
+      "baseline-wins": 10,
+      "need-variation": 4,
+      "ready": 2
+    },
+    "weighted_accuracy": 0.7583333333333333,
+    "weighted_majority_baseline_accuracy": 0.7625,
+    "weighted_mae": 0.25,
+    "weighted_majority_baseline_mae": 0.2375,
+    "note": "Actual app algorithm evaluated offline with published external histories; not live user input or production forecast. No individual estimates retained."
+  },
+  "limitations": [
+    "External sports-logging cohort; not Australian or clinical validation.",
+    "Fitbit moderate plus vigorous minutes proxy for movement, not self-reported exercise.",
+    "Recorded date prefix used; same-day activity may be observed after wellness submission, so forecasts are interpreted as end-of-day.",
+    "PMSys stress reversed to app orientation. Invalid values and incomplete predictor days excluded. Latest report retained for duplicate calendar days.",
+    "Small sample and fixed exploratory models; no population generalisation, clinical or recommendation effectiveness claim.",
+    "No raw participant records or fitted parameters published. No data inserted into production user vault."
+  ],
+  "evidence_run": "https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48224807985",
+  "evidence_artifact": "https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48224807985/artifacts/16247481252",
+  "evaluated_commit": "029a8609"
+}
