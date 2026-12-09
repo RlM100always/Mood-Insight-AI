@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/dependency-remediation.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   candidate:
     runs-on: ubuntu-latest
@@ -45,3 +45,15 @@ jobs:
         with:
           name: dependency-remediation-candidate
           path: mobile/remediation/
+      - name: Commit verified compatible lockfile
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git diff --exit-code -- mobile/package.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Apply tested compatible dependency security updates"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
