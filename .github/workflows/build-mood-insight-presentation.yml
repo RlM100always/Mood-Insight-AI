@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'presentations/build_assets.py'
+      - '.github/workflows/build-mood-insight-presentation.yml'
   workflow_dispatch:
 
 permissions:
@@ -31,6 +32,59 @@ jobs:
           ASSET_DIR: ${{ github.workspace }}/presentations/.build-assets
           OUTPUT_DIR: ${{ github.workspace }}/presentations
         run: python presentations/build_assets.py
+      - name: Render and validate the final files
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-impress libreoffice-writer poppler-utils fonts-liberation
+          mkdir -p qa/slides qa/speech
+          libreoffice -env:UserInstallation=file:///tmp/lo-presentation --headless --convert-to pdf --outdir qa presentations/*.pptx
+          libreoffice -env:UserInstallation=file:///tmp/lo-speech --headless --convert-to pdf --outdir qa presentations/*.docx
+          pdftoppm -r 140 -png qa/Mood_Insight_AI_Thesis_Progress_Presentation.pdf qa/slides/slide
+          pdftoppm -r 120 -png qa/Mood_Insight_AI_Presentation_Speech.pdf qa/speech/page
+          python - <<'PY'
+          from pathlib import Path
+          from pptx import Presentation
+          from PIL import Image, ImageDraw
+          import json
+          root=Path('qa')
+          deck=Presentation('presentations/Mood_Insight_AI_Thesis_Progress_Presentation.pptx')
+          slides=sorted((root/'slides').glob('*.png'))
+          speech=sorted((root/'speech').glob('*.png'))
+          assert len(deck.slides)==len(slides)==18 and speech
+          issues=[]
+          for i,slide in enumerate(deck.slides,1):
+              for shape in slide.shapes:
+                  if shape.left<0 or shape.top<0 or shape.left+shape.width>deck.slide_width+1000 or shape.top+shape.height>deck.slide_height+1000:
+                      issues.append([i,shape.name,'out of bounds'])
+                  if not shape.has_text_frame: continue
+                  for p in shape.text_frame.paragraphs:
+                      for run in p.runs:
+                          if not run.text.strip(): continue
+                          if run.font.name!='Times New Roman' or not run.font.size or run.font.size.pt<24:
+                              issues.append([i,run.text,'font'])
+          for group,files in [('slides',slides),('speech',speech)]:
+              for start in range(0,len(files),6):
+                  canvas=Image.new('RGB',(1200,960),'white')
+                  d=ImageDraw.Draw(canvas)
+                  for k,p in enumerate(files[start:start+6]):
+                      im=Image.open(p).convert('RGB')
+                      im.thumbnail((570,285))
+                      x=(k%2)*600+(600-im.width)//2
+                      y=(k//2)*320+15
+                      canvas.paste(im,(x,y))
+                      d.text((k%2*600+12,(k//2)*320+300),p.stem,fill='black')
+                  canvas.save(root/f'{group}-contact-{start//6+1}.png')
+          (root/'layout-report.json').write_text(json.dumps({'slides':len(slides),'speech_pages':len(speech),'issues':issues},indent=2))
+          assert not issues,issues
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-presentation-render
+          path: |
+            qa/
+            presentations/*.pptx
+            presentations/*.docx
       - name: Commit generated files
         run: |
           git config user.name "github-actions[bot]"
@@ -40,5 +94,6 @@ jobs:
             echo "No generated-file changes to commit."
           else
             git commit -m "Add Mood Insight AI thesis presentation and speech"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
