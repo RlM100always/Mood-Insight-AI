@@ -312,7 +312,7 @@ def arrow(s,x,y,w=.45,h=.32):
 s=slide(1,"Mood Insight AI")
 tx(s,.53,1.48,5.95,2.60,"Explainable, privacy-preserving mood pattern detection and activity recommendation",32,WHITE,True)
 box(s,.53,4.23,5.87,1.75,PANEL)
-tx(s,.74,4.38,5.45,1.50,"Student: [Insert name]\nRegistration: [Insert]\nSupervisor: [Insert]",24,BODY)
+tx(s,.74,4.34,5.45,1.60,"Dihan Hossain Rudro\nStudent number: 2410356\nSupervisor: Reza moasei",24,BODY)
 phone(s,"android-today.png",6.67,1.44,2.80,4.90)
 tx(s,.55,6.43,8.9,.53,"CPS6001  |  December 2026",24,ACC,True)
 
@@ -603,14 +603,14 @@ p=doc.add_paragraph()
 p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 r=p.add_run("Target speaking time: approximately 15–20 minutes"); r.font.size=DPt(12); r.font.name="Times New Roman"
 doc.add_paragraph("")
-for line in ["Student: [Insert name]","Registration number: [Insert]","Supervisor: [Insert]","Presentation date: December 2026"]:
+for line in ["Student: Dihan Hossain Rudro","Student number: 2410356","Supervisor: Reza moasei","Presentation date: December 2026"]:
     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
     r=p.add_run(line); r.font.name="Times New Roman"; r.font.size=DPt(12)
 doc.add_page_break()
 
 # Short presenter guidance
 doc.add_heading("Before presenting", level=1)
-p=doc.add_paragraph("Replace the student, registration number and supervisor fields on the title slide. The screenshots are actual Android emulator captures from run 48133411793, artifact 16200459289, on 8 December 2026. Empty-state and controlled QA screenshots are explicitly distinguished. They contain no participant research records and are not model prediction results. Android tab-bar overlap is a known visual defect.")
+p=doc.add_paragraph("The screenshots are actual Android emulator captures from run 48133411793, artifact 16200459289, on 8 December 2026. Empty-state and controlled QA screenshots are explicitly distinguished. They contain no participant research records and are not model prediction results. Android tab-bar overlap is a known visual defect.")
 p=doc.add_paragraph("Keep the distinction between implemented software and planned research clear. The Australian population figures are from the ABS 2020–2022 study, published in 2023. The PMData benchmark reports real external-cohort measurements from run 48224807985, not Australian-cohort validation or a user-study result. The app model did not outperform its baseline. No clinical benefit is claimed.")
 doc.add_page_break()
 
