@@ -8,7 +8,9 @@ asset_dir = Path(os.environ.get("ASSET_DIR", "/mnt/data/mood_insight_build"))
 asset_dir.mkdir(parents=True, exist_ok=True)
 required_assets = [
     "android-today.png", "android-activities.png", "android-journal.png",
-    "android-patterns.png", "android-progress.png", "android-privacy.png"
+    "android-patterns.png", "android-progress.png", "android-privacy.png",
+    "android-edit-return.png", "android-activities-qa.png", "android-journal-qa.png",
+    "android-progress-qa.png", "android-backup-export.png", "android-backup-restore.png"
 ]
 if not all((asset_dir / name).exists() for name in required_assets):
     token = os.environ.get("GITHUB_TOKEN")
@@ -363,7 +365,7 @@ tx(s,.55,1.46,8.88,.59,"PMData (2020) • Published real participant records",26
 for i,(v,l) in enumerate([("16","Participants"),("1,728","Valid mood days"),("1,420","Next-day pairs")]):metric(s,.55+i*3.03,2.23,2.85,v,l)
 heading(s,.60,4.53,8.77,"Features")
 bullets(s,["Mood, sleep, activity and stress","Complete consecutive-day observations"],y=5.20,h=1.25,size=24,gap=6)
-foot(s,"External cohort • CC BY-NC 4.0")
+foot(s,"External cohort • Research use only")
 
 s=slide(9,"Real-data model results")
 # Four model rows and one persistence baseline, aligned numeric columns.
@@ -383,7 +385,7 @@ for i,(name,val,col) in enumerate([("App model",75.83,ACC),("Baseline",76.25,GOL
     box(s,2.95,y+.08,4.66,.26,PANEL)
     box(s,2.95,y+.08,4.66*val/100,.26,col)
     tx(s,7.78,y,1.62,.50,f"{val:.2f}%",24,col,True,PP_ALIGN.RIGHT)
-foot(s,"App model did not beat its majority baseline.",GOLD2)
+foot(s,"App model below baseline; 80% target not met.",GOLD2)
 
 s=slide(10,"Explainability & recommendations")
 for i,(ic,h,d) in enumerate([("insight","Personal patterns","Requires enough recorded history"),("act","Rank activities","Focus, time and preferences"),("check","Feedback","Record activity feedback locally")]):
@@ -393,48 +395,50 @@ for i,(ic,h,d) in enumerate([("insight","Personal patterns","Requires enough rec
     tx(s,5.47,y+.08,3.94,1.15,d,24,BODY)
 foot(s,"No diagnosis or causal claim")
 
-s=slide(11,"Prototype: daily check-in")
-phone(s,"android-today.png",.65,1.45,3.56,5.18)
-heading(s,4.62,1.69,4.78,"What users record")
-bullets(s,["Daily mood","Sleep hours","Movement and stress"],x=4.62,y=2.44,w=4.78,h=2.52,size=26,gap=16)
-box(s,4.60,5.37,4.80,.88,PANEL2)
-tx(s,4.78,5.49,4.43,.67,"Actual Android screen",24,ACC,True)
-foot(s,"Captured before QA entry; no participant data.")
+s=slide(11,"Android: saved check-in")
+phone(s,"android-edit-return.png",.65,1.45,3.56,5.18)
+heading(s,4.62,1.69,4.78,"Observed QA output")
+bullets(s,["One saved mood: 3/5","One-day streak","Encrypted journal entry editable"],x=4.62,y=2.44,w=4.78,h=2.84,size=26,gap=13)
+box(s,4.60,5.46,4.80,.82,PANEL2)
+tx(s,4.78,5.58,4.43,.60,"Controlled emulator test",24,ACC,True)
+foot(s,"QA input only; not participant research.")
 
-s=slide(12,"Prototype: activities & journal")
-phone(s,"android-activities.png",.86,1.45,3.89,4.83)
-phone(s,"android-journal.png",5.25,1.45,3.89,4.83)
-tx(s,.70,6.37,4.19,.55,"Guided activities",26,ACC,True,PP_ALIGN.CENTER)
-tx(s,5.10,6.37,4.19,.55,"Private journal",26,ACC,True,PP_ALIGN.CENTER)
+s=slide(12,"Android: activities & journal")
+phone(s,"android-activities-qa.png",.86,1.45,3.89,4.64)
+phone(s,"android-journal-qa.png",5.25,1.45,3.89,4.64)
+tx(s,.70,6.19,4.19,.53,"Activity suggestion",25,ACC,True,PP_ALIGN.CENTER)
+tx(s,5.10,6.19,4.19,.53,"Saved QA mood record",25,ACC,True,PP_ALIGN.CENTER)
+foot(s,"Real app output from controlled test input.",y=6.88)
 
-s=slide(13,"Prototype: insights & progress")
+s=slide(13,"Android: insights & progress")
 phone(s,"android-patterns.png",.52,1.47,3.27,4.74)
-phone(s,"android-progress.png",3.81,1.47,3.27,4.74)
+phone(s,"android-progress-qa.png",3.81,1.47,3.27,4.74)
 box(s,7.19,1.75,2.26,3.92,PANEL2)
 tx(s,7.35,1.96,1.93,1.03,"30",43,ACC,True,PP_ALIGN.CENTER)
 tx(s,7.36,3.03,1.92,2.33,"Eligible daily pairs needed",24,BODY,False,PP_ALIGN.CENTER)
-tx(s,.59,6.30,3.12,.53,"Patterns",24,WHITE,True,PP_ALIGN.CENTER)
-tx(s,3.89,6.30,3.12,.53,"Progress",24,WHITE,True,PP_ALIGN.CENTER)
-foot(s,"No fabricated predictions.",y=6.92)
+tx(s,.59,6.30,3.12,.53,"Prediction withheld",24,WHITE,True,PP_ALIGN.CENTER)
+tx(s,3.89,6.30,3.12,.53,"QA progress",24,WHITE,True,PP_ALIGN.CENTER)
+foot(s,"No live prediction; controlled QA only.",y=6.92)
 
-s=slide(14,"Privacy & security")
-phone(s,"android-privacy.png",.58,1.45,3.57,5.08)
-glyph(s,4.56,1.51,1.06,"lock")
-tx(s,5.83,1.70,3.57,.69,"Encrypted storage",26,ACC,True)
-bullets(s,["SQLCipher vault","SecureStore key","Encrypted backup","Optional API: opt-in"],x=4.57,y=2.76,w=4.83,h=3.29,size=25,gap=14)
-foot(s,"Notes and context remain local.")
+s=slide(14,"Android: encrypted backup")
+phone(s,"android-backup-export.png",.60,1.45,3.35,4.80)
+phone(s,"android-backup-restore.png",4.00,1.45,3.35,4.80)
+tx(s,.63,6.33,3.26,.51,"Export prepared",24,ACC,True,PP_ALIGN.CENTER)
+tx(s,4.01,6.33,3.32,.51,"Restore complete",24,ACC,True,PP_ALIGN.CENTER)
+bullets(s,["SQLCipher","Keychain / keystore","Wrong password rejected"],x=7.50,y=1.88,w=1.94,h=4.12,size=24,gap=10)
+foot(s,"Real backup QA output; test records only.",y=6.92)
 
 s=slide(15,"Progress & verification")
 logo(s,"android",.62,1.55,.74,.74)
-heading(s,1.59,1.67,7.75,"Verified Android and CI checks")
-bullets(s,["APK build and end-to-end test","Backup restore and rejection tests","React Native and CodeQL"],x=.70,y=2.55,h=2.18,size=26,gap=9)
+heading(s,1.59,1.67,7.75,"Verified Android emulator tests")
+bullets(s,["Check-in save and restart persistence","Activity completion and backup restore","Wrong passphrase / corruption rejected"],x=.70,y=2.55,h=2.18,size=25,gap=9)
 box(s,.55,5.12,8.90,1.31,PANEL)
 tx(s,.76,5.24,2.01,.63,"Open items",25,GOLD2,True)
-tx(s,2.98,5.23,6.19,1.04,"iOS acceptance and remaining dependency remediation",24,BODY)
-foot(s,"GitHub Actions • 8 December 2026")
+tx(s,2.98,5.23,6.19,1.04,"Tab-bar overlap; iOS acceptance; security checks",24,BODY)
+foot(s,"Android run 48133411793 • 8 December 2026")
 
 s=slide(16,"Challenges & limitations")
-for i,(h,d) in enumerate([("Data access","Australian cohort approval"),("iOS","Functional and device checks"),("Security","Dependency audit remediation"),("Research","External results need replication")]):
+for i,(h,d) in enumerate([("Data access","Australian cohort approval"),("iOS","Functional and device checks"),("Security","Dependency audit remediation"),("Research","80% accuracy target not met")]):
     x=.55+(i%2)*4.55;y=1.51+(i//2)*2.32
     box(s,x,y,4.34,2.06,PANEL)
     tx(s,x+.24,y+.18,3.86,.66,h,28,ACC,True)
@@ -477,17 +481,19 @@ speech = [
 ("Slide 8 — Data and feature engineering", "1:00", """I used PMData, a published non-commercial research dataset from Thambawita and colleagues in 2020. It includes real daily observations collected over roughly five months from sixteen people. The successful run retrieved forty-eight source files from a pinned mirror because selective access to the original archive was unavailable. From 1,747 wellness reports, the pipeline excluded three invalid mood or date rows and sixteen repeated calendar-day rows, leaving 1,728 unique days. There were 1,420 complete next-day pairs. Mood and sleep came from the wellness reports. The stress rating was reversed to match the app scale, and Fitbit moderate plus vigorous activity minutes were used as a movement proxy, not as self-reported exercise. Missing predictors were not invented. This is an external cohort and not an Australian sample."""),
 ("Slide 9 — Machine-learning strategy", "1:15", """The table reports real held-out accuracies from the benchmark run on 9 December 2026. Leave-one-participant-out testing gave 63.52 per cent for logistic regression, 67.18 for decision tree, 67.46 for random forest and 66.41 for MLP. The previous-mood baseline was 68.80 per cent, higher than each learned model. In the within-participant chronological split, logistic regression reached 74.91 per cent versus 72.16 per cent for persistence, but its macro F1 was lower, 0.289 versus 0.351. I also ran the actual TypeScript model used in the app against these real histories outside the native interface. Twelve people had evaluable histories and provided 240 held-out pairs. Its accuracy was 75.83 per cent versus 76.25 per cent for its majority baseline; its mean absolute error was 0.25 versus 0.2375. Two histories passed the app's gate, ten did not and four lacked variation. These results are exploratory; no population model is being deployed."""),
 ("Slide 10 — Explainability and recommendations", "0:55", """The recommendation system is designed to make each suggestion understandable. It can return three activities and show why an option may fit, how difficult it is and how long it may take. The current activity library contains guided routines for situations such as overthinking, stress, low motivation, loneliness, sleep difficulty, conflict and money worries. Ranking can consider the user's selected focus, available time, recent check-ins and earlier feedback. The app can also record whether an activity was helpful and, optionally, a mood score after completing it. These records can inform future ranking. The explanations are descriptive. A pattern in a person's entries does not prove that one factor caused a mood change, and the application does not diagnose a condition."""),
-("Slide 11 — Prototype: daily check-in", "0:50", """This screenshot was captured from the actual Android app before any QA records were entered. It shows the real Today screen and the controls available for a user to record mood, sleep, movement and stress. There is no participant data in this capture. I am using it to demonstrate the implemented interface only, not to claim a user outcome or model result."""),
-("Slide 12 — Prototype: activities and journal", "0:55", """These are genuine screenshots of the Activities and Journal screens from the actual Android app, captured before any QA record was entered. The Activities screen contains focus-based options, guided steps, timers and feedback controls. The Journal screen is in its empty state because no participant records have been added. These screenshots verify that the screens render and can be navigated. They do not represent participant feedback or evidence that an activity improves mental health."""),
-("Slide 13 — Prototype: insights and progress", "0:55", """These screenshots show the actual Patterns and Progress screens before participant records are added. The Patterns screen correctly reports that the history is not yet sufficient for personal learning. The current on-device model requires at least 30 consecutive day-to-day pairs with the required earlier-day inputs. The Progress screen is also in its empty state. This is a genuine app response to missing history. No prediction, accuracy score or wellbeing improvement is being claimed."""),
-("Slide 14 — Privacy, security and optional backend", "1:05", """Privacy is a central part of the design. The mobile application stores mood entries and activity records in a SQLCipher-encrypted database using AES-256. The database key is protected through the device's SecureStore or Keychain mechanism. The application does not require an account for local use and does not automatically synchronise journal records to a server. The optional backup feature uses a passphrase-based process with PBKDF2-SHA256 and AES-256-GCM. The optional Flask bridge is separate and requires the user to enable it and explicitly send a numerical check-in. Journal notes and context tags remain local. The repository also contains an administrative console for the optional backend. It is designed around operational metadata and aggregates rather than exposing decrypted journal content. This is an engineering design and still needs independent review."""),
-("Slide 15 — Progress and verification", "1:15", """The current verification evidence comes from GitHub Actions on 8 December 2026. The React Native checks passed and CodeQL completed successfully. The Android release APK was built and its signature was verified. The native emulator run 48133411793 passed. It verified application launch, consent, saving a check-in, journal editing, persistence after a full restart, guided activities, feedback controls, progress, storage diagnostics, encrypted backup export and restore, and rejection of wrong passwords and corrupted backups. These are functional software tests using controlled inputs, not real participant research. An earlier iOS build and launch passed on commit 52eeaa84, but the newer iOS run was cancelled and full iOS functional verification remains incomplete. Earlier dependency audit findings also remain open until remediation is verified."""),
+("Slide 11 — Prototype: daily check-in", "0:50", """This is a genuine Android emulator capture after a controlled check-in, rather than an invented mockup. The test saved a mood of three out of five and the dashboard shows one recorded day. The native test also confirmed that the journal entry was editable and persisted across a process restart. These are software QA inputs, not participant research."""),
+("Slide 12 — Prototype: activities and journal", "0:55", """These two screenshots come from the same native emulator run. The activity screen shows a suggested small action, and the journal shows the recorded QA mood. The test logs separately confirm that the guided activity was completed and that the feedback control accepted a tap. A tap does not by itself establish that feedback persisted or that the recommendation was effective. The inputs are controlled test records, not research data."""),
+("Slide 13 — Prototype: insights and progress", "0:55", """The Patterns screen deliberately withholds a prediction when there is insufficient personal history. The current app requires at least thirty eligible consecutive-day pairs, sufficient variation and an improvement over a baseline. The Progress screenshot shows a single QA check-in. The native app has not yet displayed a validated prediction for a real participant. The external benchmark ran the exact personal model code offline and should be presented separately."""),
+("Slide 14 — Privacy, security and optional backend", "1:05", """These native screenshots show encrypted backup creation and successful restore using controlled test records. The log also confirms wrong-passphrase and tampered-backup rejection and preservation of an existing same-day record. The application uses SQLCipher and a key protected by the platform's secure storage. These functional tests do not substitute for an independent cryptographic audit or physical-device and iOS acceptance."""),
+("Slide 15 — Progress and verification", "1:15", """The screenshots and functional evidence are from Android run 48133411793, artifact 16200459289, on 8 December 2026. The original PNGs were matched by SHA-256 to the embedded presentation images. The run verified check-in save, journal editing, restart persistence, activity completion, native storage diagnostics and backup export and restoration. The visual review identified Android navigation overlap, so the screenshots are authentic but not full visual acceptance. iOS functional verification remains incomplete and the security checks require release-level verification. The PMData real-data experiment is independent of these QA inputs."""),
 ("Slide 16 — Challenges and limitations", "1:05", """The external real-data experiment is complete, but its small sports-logging cohort does not establish Australian or clinical validity. Most next-day observations fall in mood classes three and four. The app model did not beat its baseline in aggregate, and the pooled models did not outperform persistence in unseen-person accuracy. A suitable approved Australian cohort is still needed for the planned Australian research. The physical-device checks, independent security assessment and user study remain separate requirements. No clinical benefit or causal effect of recommendations has been established."""),
 ("Slide 17 — Next steps and timeline", "1:00", """The proposal schedules the project from December 2026 to May 2027. The immediate work is to refine the research protocol and ethics application. From December to February, the plan is to secure consented data access and prepare the cleaning pipeline. From January to March, feature engineering and model comparison are planned. The recommendation and explanation engine is scheduled from late February to early April, followed by application integration and security checks through April. The proposal then allows time from mid-April to May for a user study with at least 30 participants, analysis and the final report. In parallel, the current software blockers need attention: full iOS functional testing, dependency remediation and physical-device checks."""),
 ("Slide 18 — Conclusion and discussion", "0:45", """Mood Insight AI has a native mobile prototype with mood tracking, personal summaries, activities, a journal and encrypted local storage. The external PMData benchmark provides actual research measurements and shows where prediction remains limited. The app's own learner did not beat its simple baseline overall. That is a useful negative result, not evidence of a validated forecast. The next stage is Australian cohort validation and a user study under the appropriate approval and consent conditions. Thank you.""")
 ]
 
 references = [
+"Screenshot evidence audit: https://github.com/RlM100always/Mood-Insight-AI/blob/main/presentations/THESIS_EVIDENCE_AUDIT.md",
+"Android evidence: https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411793/artifacts/16200459289",
 "Technology logos: Devicon v2.17.0 (https://github.com/devicons/devicon). Brand marks used for technology identification.",
 "Thambawita, V. et al. (2020). PMData: A Sports Logging Dataset. ACM MMSys. https://doi.org/10.1145/3339825.3394926 (CC BY-NC 4.0).",
 "External benchmark evidence, 9 December 2026: https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48224807985",
@@ -547,7 +553,7 @@ doc.add_page_break()
 
 # Short presenter guidance
 doc.add_heading("Before presenting", level=1)
-p=doc.add_paragraph("Replace the student, registration number and supervisor fields on the title slide. The screenshots are actual Android emulator captures from run 48133411793, artifact 16200459289, on 8 December 2026. They were captured before QA check-ins were entered. They contain no participant data and are not model results.")
+p=doc.add_paragraph("Replace the student, registration number and supervisor fields on the title slide. The screenshots are actual Android emulator captures from run 48133411793, artifact 16200459289, on 8 December 2026. Empty-state and controlled QA screenshots are explicitly distinguished. They contain no participant research records and are not model prediction results. Android tab-bar overlap is a known visual defect.")
 p=doc.add_paragraph("Keep the distinction between implemented software and planned research clear. The Australian population figures are from the ABS 2020–2022 study, published in 2023. The PMData benchmark reports real external-cohort measurements from run 48224807985, not Australian-cohort validation or a user-study result. The app model did not outperform its baseline. No clinical benefit is claimed.")
 doc.add_page_break()
 
