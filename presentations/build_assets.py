@@ -192,13 +192,14 @@ def add_arrow(slide,x1,y1,x2,y2,color=TEAL,width=2):
 # All slides use an understated black academic layout.
 
 prs=Presentation()
-# Clear the 8 placeholder slides while retaining the supplied 4:3 page size and theme
+# Clear placeholders and use a standard 16:9 widescreen layout.
 sld_ids=prs.slides._sldIdLst
 for sld_id in list(sld_ids):
     rId=sld_id.rId
     prs.part.drop_rel(rId)
     sld_ids.remove(sld_id)
-prs.slide_width=Inches(10)
+prs.slide_width=Inches(40/3)
+prs._element.sldSz.set("type","screen16x9")
 prs.slide_height=Inches(7.5)
 blank=prs.slide_layouts[6]
 SW,SH=prs.slide_width,prs.slide_height
@@ -221,12 +222,22 @@ def box(s,x,y,w,h,fill=PANEL):
     return add_rect(s,x,y,w,h,fill,False)
 nav_return=[]
 nav_targets=[]
+# Keep image and pictogram geometry intact while widening surrounding layout.
+WIDE=4/3
+preserved={}
+def preserve_cluster(s,start):
+    shapes=list(s.shapes)[start:]
+    if not shapes: return
+    left=min(q.left for q in shapes)
+    right=max(q.left+q.width for q in shapes)
+    dx=round((left+right)/2*(WIDE-1))
+    for q in shapes: preserved[q._element]=dx
 def slide(n,title):
     s=prs.slides.add_slide(blank)
     s.background.fill.solid()
     s.background.fill.fore_color.rgb=rgb(BG)
     box(s,0,0,10,1.12,HEADER)
-    tx(s,.48,.16,8.54,.79,title,32,WHITE,True,valign=MSO_ANCHOR.MIDDLE)
+    tx(s,.48,.16,8.54,.79,title,34,WHITE,True,valign=MSO_ANCHOR.MIDDLE)
     marker=tx(s,9.0,.32,.53,.44,f"{n:02d}",24,ACC,True,PP_ALIGN.RIGHT)
     nav_return.append(marker)
     # Native PowerPoint click-to-advance fade; no autoplay or excessive effects.
@@ -253,6 +264,7 @@ def circle(s,x,y,d,color=PANEL2):
     return add_circle(s,x,y,d,color)
 def glyph(s,x,y,d,kind):
     # Editable, custom pictograms (not third-party logos).
+    start=len(s.shapes)
     circle(s,x,y,d,PANEL2);cx=x+d/2;cy=y+d/2
     if kind=="track":
         for i,h in enumerate([.20,.39,.56]):
@@ -272,14 +284,18 @@ def glyph(s,x,y,d,kind):
         q=s.shapes.add_shape(MSO_SHAPE.CAN,Inches(cx-.27),Inches(cy-.29),Inches(.54),Inches(.58));q.fill.solid();q.fill.fore_color.rgb=rgb(ACC);q.line.fill.background()
     else:
         tx(s,x+.08,y+.16,d-.16,d-.22,kind,32,ACC,True,PP_ALIGN.CENTER,MSO_ANCHOR.MIDDLE)
+    preserve_cluster(s,start)
 def phone(s,name,x,y,w,h):
+    start=len(s.shapes)
     path=ROOT/name
     with Image.open(path) as im: iw,ih=im.size
     sc=min(w/iw,h/ih);pw,ph=iw*sc,ih*sc
     # Neutral black device surround, not a coloured outline.
     add_rect(s,x+(w-pw)/2-.045,y+(h-ph)/2-.045,pw+.09,ph+.09,"333A3C",True)
     s.shapes.add_picture(str(path),Inches(x+(w-pw)/2),Inches(y+(h-ph)/2),width=Inches(pw),height=Inches(ph))
+    preserve_cluster(s,start)
 def logo(s,key,x,y,w=.64,h=.64):
+    start=len(s.shapes)
     # Devicon project marks; version pinned. Keep their original artwork.
     import cairosvg
     names={"react":"react/react-original.svg","typescript":"typescript/typescript-original.svg","python":"python/python-original.svg","android":"android/android-original.svg","github":"github/github-original.svg","expo":"expo/expo-original.svg","sqlite":"sqlite/sqlite-original.svg","scikit":"scikitlearn/scikitlearn-original.svg","flask":"flask/flask-original.svg"}
@@ -291,6 +307,7 @@ def logo(s,key,x,y,w=.64,h=.64):
     if key in ("expo","github","flask"):
         add_rect(s,x-.035,y-.035,w+.07,h+.07,"E8ECEB",True)
     s.shapes.add_picture(str(path),Inches(x),Inches(y),width=Inches(w),height=Inches(h))
+    preserve_cluster(s,start)
 def metric(s,x,y,w,value,label):
     box(s,x,y,w,1.93,PANEL)
     tx(s,x+.20,y+.12,w-.4,.78,value,40,ACC,True)
@@ -329,7 +346,7 @@ for i,(label,target) in enumerate([("Research",4),("Method",6),("Results",8),("A
 foot(s,"Click a section; click slide number to return.",y=6.85)
 
 s=slide(3,"Background & motivation")
-tx(s,.57,1.45,8.86,.59,"Australian mental health statistics",26,WHITE,True)
+tx(s,.57,1.45,8.86,.59,"National mental health statistics (ABS)",26,WHITE,True)
 for i,(v,label) in enumerate([(42.9,"Lifetime mental disorder"),(21.5,"12-month mental disorder"),(17.2,"12-month anxiety disorder")]):
     y=2.18+i*1.12
     tx(s,.57,y,1.78,.69,f"{v:.1f}%",31,ACC,True)
@@ -448,11 +465,16 @@ tx(s,4.78,5.58,4.43,.60,"Controlled emulator test",24,ACC,True)
 foot(s,"QA input only; not participant research.")
 
 s=slide(12,"Android: activities & journal")
-phone(s,"android-activities-qa.png",.86,1.45,3.89,4.64)
-phone(s,"android-journal-qa.png",5.25,1.45,3.89,4.64)
-tx(s,.70,6.19,4.19,.53,"Activity suggestion",25,ACC,True,PP_ALIGN.CENTER)
-tx(s,5.10,6.19,4.19,.53,"Saved QA mood record",25,ACC,True,PP_ALIGN.CENTER)
-foot(s,"Real app output from controlled test input.",y=6.88)
+# Two side-by-side evidence sections with a phone and a concise explanatory caption.
+box(s,.55,1.45,4.35,5.19,PANEL)
+box(s,5.10,1.45,4.35,5.19,PANEL)
+phone(s,"android-activities-qa.png",.67,1.62,2.12,4.77)
+phone(s,"android-journal-qa.png",5.22,1.62,2.12,4.77)
+tx(s,2.87,1.90,1.88,.91,"Activity suggestion",26,ACC,True)
+bullets(s,["Context-aware activity","Guided steps"],x=2.87,y=3.05,w=1.88,h=2.64,size=24,gap=12)
+tx(s,7.42,1.90,1.88,.91,"Saved mood record",26,ACC,True)
+bullets(s,["Recorded QA mood","Private journal"],x=7.42,y=3.05,w=1.88,h=2.64,size=24,gap=12)
+foot(s,"Real app output from controlled test input.",y=6.86)
 
 s=slide(13,"Android: insights & progress")
 phone(s,"android-patterns.png",.52,1.47,3.27,4.74)
@@ -486,7 +508,7 @@ tx(s,1.38,6.68,5.70,.50,"Android run 48133411793",24,MUTED_LIGHT)
 jump(s,7.38,6.57,2.07,.65,"Test logs",url="https://github.com/RlM100always/Mood-Insight-AI/actions/runs/48133411793")
 
 s=slide(16,"Challenges & limitations")
-for i,(h,d) in enumerate([("Data access","Australian cohort approval"),("iOS","Functional and device checks"),("Security","Dependency audit remediation"),("Research","80% accuracy target not met")]):
+for i,(h,d) in enumerate([("Data access","Target cohort approval"),("iOS","Functional and device checks"),("Security","Dependency audit remediation"),("Research","80% accuracy target not met")]):
     x=.55+(i%2)*4.55;y=1.51+(i//2)*2.32
     box(s,x,y,4.34,2.06,PANEL)
     tx(s,x+.24,y+.18,3.86,.66,h,28,ACC,True)
@@ -506,7 +528,7 @@ for i,(label,start,end) in enumerate([("Ethics & data access",0,2),("ML evaluati
 foot(s,"Proposal schedule • December 2026 – May 2027")
 
 s=slide(18,"Conclusion & discussion")
-for i,(ic,h,d) in enumerate([("check","Built","Native tracking, journal and activities"),("lock","Private","Encrypted data and opt-in sharing"),("insight","Next","Australian validation and user study")]):
+for i,(ic,h,d) in enumerate([("check","Built","Native tracking, journal and activities"),("lock","Private","Encrypted data and opt-in sharing"),("insight","Next","Cohort validation and user study")]):
     y=1.45+i*1.32
     glyph(s,.58,y,.95,ic)
     tx(s,1.74,y+.05,2.15,.63,h,28,ACC,True)
@@ -520,6 +542,16 @@ for shape,target in nav_targets:
     shape.click_action.target_slide=prs.slides[target-1]
 
 
+# Reflow every editable component into the 13.333 x 7.5 inch canvas.
+# Original images and multi-shape icons keep their exact proportions.
+for page in prs.slides:
+    for q in page.shapes:
+        if q._element in preserved:
+            q.left=int(q.left+preserved[q._element])
+        else:
+            q.left=round(q.left*WIDE)
+            q.width=round(q.width*WIDE)
+
 # Metadata and save
 prs.core_properties.title="Mood Insight AI — Thesis Progress Presentation"
 prs.core_properties.subject="CPS6001 thesis progress presentation based on supplied proposal and repository implementation"
@@ -530,12 +562,12 @@ print("PPTX saved",PPT_OUT,os.path.getsize(PPT_OUT),"slides",len(prs.slides))
 speech = [
 ("Slide 1 — Title", "0:35", """Good morning. Today I am presenting my thesis progress project, Mood Insight AI. The project explores how a mobile wellbeing application can use explainable machine learning to identify personal mood patterns and suggest relevant activities. The main design priorities are personal relevance, understandable recommendations and privacy. I will first explain the research problem and objectives, then show the system architecture and the parts already implemented in the mobile application. I will also separate current software progress from the research work that is still planned. This distinction matters because a working prototype does not, by itself, prove model accuracy or user benefit."""),
 ("Slide 2 — Project overview", "0:55", """Mood Insight AI follows a simple cycle. First, a person records a mood check-in and may add details such as sleep, movement and stress. Second, the application looks for patterns in the entries that the person has actually recorded. Third, it can offer a small set of wellbeing activities with a reason, a difficulty level and an estimated duration. The current mobile app is designed to work locally by default. This means a user can use the main tracking, journal and insight features without creating an account or sending their records to a server. The system is a wellbeing support tool, not a diagnostic application."""),
-("Slide 3 — Background and motivation", "1:05", """The project addresses the proposal's concern that generic wellbeing advice may not suit individual needs. For verified Australian context, the National Study of Mental Health and Wellbeing 2020–2022 reports that 42.9 per cent of people aged 16 to 85 had experienced a mental disorder during their lifetime, 21.5 per cent had experienced one in the preceding 12 months, and 17.2 per cent had experienced an anxiety disorder in that period. These figures were published by the Australian Bureau of Statistics in 2023. They describe the population, not users of this application, and cannot train or validate a daily mood model. Our research focuses on personal relevance, understandable recommendations and privacy."""),
+("Slide 3 — Background and motivation", "1:05", """The project addresses the proposal's concern that generic wellbeing advice may not suit individual needs. For verified population-level context, the National Study of Mental Health and Wellbeing 2020–2022 reports that 42.9 per cent of people aged 16 to 85 had experienced a mental disorder during their lifetime, 21.5 per cent had experienced one in the preceding 12 months, and 17.2 per cent had experienced an anxiety disorder in that period. These figures were published by ABS in 2023. They describe the population, not users of this application, and cannot train or validate a daily mood model. Our research focuses on personal relevance, understandable recommendations and privacy."""),
 ("Slide 4 — Research questions and gap", "0:55", """The study is guided by two research questions. The first asks how accurately interpretable models can identify personal mood patterns and predict next-day mood using self-reported sleep, exercise and stress information. The proposal also includes a less interpretable neural network as a comparison baseline. The second question asks whether on-device, pattern-based explanations are more helpful and reliable for activity recommendations than generic explanations. The gap identified in the proposal is that technical prediction performance is often discussed separately from explanation usefulness and privacy. This project aims to consider those aspects together. These questions still need to be tested with suitable real participant data and a user evaluation."""),
 ("Slide 5 — Aim and objectives", "0:55", """The overall aim is to build an explainable AI tool that detects personal mood patterns and recommends wellbeing exercises based on those patterns. The proposal sets out five main objectives. First, review research on mood modelling, explainable AI and privacy-preserving systems. Second, collect authentic mood records from volunteers who have given informed consent, subject to ethics approval. Third, engineer features and compare the selected machine-learning models. Fourth, create a recommendation system that returns three activities with a reason, difficulty and duration. Finally, integrate the module into the mobile application and evaluate technical performance and user perception with at least 30 participants. These are research objectives; several still depend on approvals and data access."""),
 ("Slide 6 — Methodology and project scope", "1:00", """The project combines software development with a planned research evaluation. The proposal uses two-week agile development sprints, with a working increment and code review at the end of each sprint. The work is organised around literature and requirements, data preparation, model development, recommendation design, application integration and evaluation. The current codebase uses React Native and Expo for the native mobile application, TypeScript for on-device logic, SQLCipher for encrypted local storage, and an optional Flask service. Python and scikit-learn are used in the separate research model pipeline. GitHub is used for version control and automated checks. A key scope decision is that the optional Flask service is not required for normal offline use."""),
 ("Slide 7 — System architecture", "1:05", """The architecture has changed as the prototype has developed. In the current implementation, the React Native application handles the user interface and local workflows. TypeScript modules calculate personal summaries and rank activities. Mood entries and activity records are stored in a local SQLite database protected by SQLCipher, with the database key held through the device's secure storage. There is also an optional Flask API. It is a separate developer-operated service, not a server that can directly read the phone's encrypted database. The mobile user must open the optional bridge and choose to send a numerical entry. Journal notes and context tags are not automatically uploaded. Research model training remains a separate process using approved data in a controlled environment."""),
-("Slide 8 — Data and feature engineering", "1:00", """I used PMData, a published non-commercial research dataset from Thambawita and colleagues in 2020. It includes real daily observations collected over roughly five months from sixteen people. The successful run retrieved forty-eight source files from a pinned mirror because selective access to the original archive was unavailable. From 1,747 wellness reports, the pipeline excluded three invalid mood or date rows and sixteen repeated calendar-day rows, leaving 1,728 unique days. There were 1,420 complete next-day pairs. The target mood distribution is highly imbalanced: 13 in class one, 102 in class two, 890 in class three, 391 in class four and 24 in class five. This is why accuracy must be interpreted alongside macro F1. Mood and sleep came from the wellness reports. The stress rating was reversed to match the app scale, and Fitbit moderate plus vigorous activity minutes were used as a movement proxy, not as self-reported exercise. Missing predictors were not invented. This is an external cohort and not an Australian sample."""),
+("Slide 8 — Data and feature engineering", "1:00", """I used PMData, a published non-commercial research dataset from Thambawita and colleagues in 2020. It includes real daily observations collected over roughly five months from sixteen people. The successful run retrieved forty-eight source files from a pinned mirror because selective access to the original archive was unavailable. From 1,747 wellness reports, the pipeline excluded three invalid mood or date rows and sixteen repeated calendar-day rows, leaving 1,728 unique days. There were 1,420 complete next-day pairs. The target mood distribution is highly imbalanced: 13 in class one, 102 in class two, 890 in class three, 391 in class four and 24 in class five. This is why accuracy must be interpreted alongside macro F1. Mood and sleep came from the wellness reports. The stress rating was reversed to match the app scale, and Fitbit moderate plus vigorous activity minutes were used as a movement proxy, not as self-reported exercise. Missing predictors were not invented. This external cohort is not the target population proposed for validation."""),
 ("Slide 9 — Machine-learning strategy", "1:15", """The table reports real held-out accuracies from the benchmark run on 9 December 2026. Leave-one-participant-out testing gave 63.52 per cent for logistic regression, 67.18 for decision tree, 67.46 for random forest and 66.41 for MLP. The previous-mood baseline was 68.80 per cent, higher than each learned model. In the within-participant chronological split, logistic regression reached 74.91 per cent versus 72.16 per cent for persistence, but its macro F1 was lower, 0.289 versus 0.351. I also ran the actual TypeScript model used in the app against these real histories outside the native interface. Twelve people had evaluable histories and provided 240 held-out pairs. Its accuracy was 75.83 per cent versus 76.25 per cent for its majority baseline; its mean absolute error was 0.25 versus 0.2375. Two histories passed the app's gate, ten did not and four lacked variation. These results are exploratory; no population model is being deployed."""),
 ("Slide 10 — Explainability and recommendations", "0:55", """The recommendation system is designed to make each suggestion understandable. It can return three activities and show why an option may fit, how difficult it is and how long it may take. The current activity library contains guided routines for situations such as overthinking, stress, low motivation, loneliness, sleep difficulty, conflict and money worries. Ranking can consider the user's selected focus, available time, recent check-ins and earlier feedback. The app can also record whether an activity was helpful and, optionally, a mood score after completing it. These records can inform future ranking. The explanations are descriptive. A pattern in a person's entries does not prove that one factor caused a mood change, and the application does not diagnose a condition."""),
 ("Slide 11 — Prototype: daily check-in", "0:50", """This is a genuine Android emulator capture after a controlled check-in, rather than an invented mockup. The test saved a mood of three out of five and the dashboard shows one recorded day. The native test also confirmed that the journal entry was editable and persisted across a process restart. These are software QA inputs, not participant research."""),
@@ -543,9 +575,9 @@ speech = [
 ("Slide 13 — Prototype: insights and progress", "0:55", """The Patterns screen deliberately withholds a prediction when there is insufficient personal history. The current app requires at least thirty eligible consecutive-day pairs, sufficient variation and an improvement over a baseline. The Progress screenshot shows a single QA check-in. The native app has not yet displayed a validated prediction for a real participant. The external benchmark ran the exact personal model code offline and should be presented separately."""),
 ("Slide 14 — Privacy, security and optional backend", "1:05", """These native screenshots show encrypted backup creation and successful restore using controlled test records. The log also confirms wrong-passphrase and tampered-backup rejection and preservation of an existing same-day record. The application uses SQLCipher and a key protected by the platform's secure storage. These functional tests do not substitute for an independent cryptographic audit or physical-device and iOS acceptance."""),
 ("Slide 15 — Progress and verification", "1:15", """The screenshots and functional evidence are from Android run 48133411793, artifact 16200459289, on 8 December 2026. The original PNGs were matched by SHA-256 to the embedded presentation images. The run verified check-in save, journal editing, restart persistence, activity completion, native storage diagnostics and backup export and restoration. The visual review identified Android navigation overlap, so the screenshots are authentic but not full visual acceptance. iOS functional verification remains incomplete and the security checks require release-level verification. The PMData real-data experiment is independent of these QA inputs."""),
-("Slide 16 — Challenges and limitations", "1:05", """The external real-data experiment is complete, but its small sports-logging cohort does not establish Australian or clinical validity. Most next-day observations fall in mood classes three and four. The app model did not beat its baseline in aggregate, and the pooled models did not outperform persistence in unseen-person accuracy. A suitable approved Australian cohort is still needed for the planned Australian research. The physical-device checks, independent security assessment and user study remain separate requirements. No clinical benefit or causal effect of recommendations has been established."""),
+("Slide 16 — Challenges and limitations", "1:05", """The external real-data experiment is complete, but its small sports-logging cohort does not establish validity for the target population or clinical use. Most next-day observations fall in mood classes three and four. The app model did not beat its baseline in aggregate, and the pooled models did not outperform persistence in unseen-person accuracy. A suitable approved target cohort is still needed for the planned research. The physical-device checks, independent security assessment and user study remain separate requirements. No clinical benefit or causal effect of recommendations has been established."""),
 ("Slide 17 — Next steps and timeline", "1:00", """The proposal schedules the project from December 2026 to May 2027. The immediate work is to refine the research protocol and ethics application. From December to February, the plan is to secure consented data access and prepare the cleaning pipeline. From January to March, feature engineering and model comparison are planned. The recommendation and explanation engine is scheduled from late February to early April, followed by application integration and security checks through April. The proposal then allows time from mid-April to May for a user study with at least 30 participants, analysis and the final report. In parallel, the current software blockers need attention: full iOS functional testing, dependency remediation and physical-device checks."""),
-("Slide 18 — Conclusion and discussion", "0:45", """Mood Insight AI has a native mobile prototype with mood tracking, personal summaries, activities, a journal and encrypted local storage. The external PMData benchmark provides actual research measurements and shows where prediction remains limited. The app's own learner did not beat its simple baseline overall. That is a useful negative result, not evidence of a validated forecast. The next stage is Australian cohort validation and a user study under the appropriate approval and consent conditions. Thank you.""")
+("Slide 18 — Conclusion and discussion", "0:45", """Mood Insight AI has a native mobile prototype with mood tracking, personal summaries, activities, a journal and encrypted local storage. The external PMData benchmark provides actual research measurements and shows where prediction remains limited. The app's own learner did not beat its simple baseline overall. That is a useful negative result, not evidence of a validated forecast. The next stage is target-cohort validation and a user study under the appropriate approval and consent conditions. Thank you.""")
 ]
 
 references = [
@@ -565,7 +597,7 @@ references = [
 "Ribeiro, M.T., Singh, S. and Guestrin, C. (2016). ‘Why should I trust you?: explaining the predictions of any classifier’. Proceedings of the 22nd ACM SIGKDD Conference, pp. 1135–1144.",
 "Rudin, C. (2019). ‘Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead’. Nature Machine Intelligence, 1(5), pp. 206–215.",
 "Torous, J. et al. (2021). ‘The growing field of digital psychiatry: current evidence and the future of apps, social media, chatbots, and virtual reality’. World Psychiatry, 20(3), pp. 318–335.",
-"Australian Bureau of Statistics (2023). National Study of Mental Health and Wellbeing, 2020–2022. https://www.abs.gov.au/statistics/health/mental-health/national-study-mental-health-and-wellbeing/2020-2022"
+"ABS (2023). National Study of Mental Health and Wellbeing, 2020–2022. https://www.abs.gov.au/statistics/health/mental-health/national-study-mental-health-and-wellbeing/2020-2022"
 ]
 
 doc=Document()
@@ -611,7 +643,7 @@ doc.add_page_break()
 # Short presenter guidance
 doc.add_heading("Before presenting", level=1)
 p=doc.add_paragraph("The screenshots are actual Android emulator captures from run 48133411793, artifact 16200459289, on 8 December 2026. Empty-state and controlled QA screenshots are explicitly distinguished. They contain no participant research records and are not model prediction results. Android tab-bar overlap is a known visual defect.")
-p=doc.add_paragraph("Keep the distinction between implemented software and planned research clear. The Australian population figures are from the ABS 2020–2022 study, published in 2023. The PMData benchmark reports real external-cohort measurements from run 48224807985, not Australian-cohort validation or a user-study result. The app model did not outperform its baseline. No clinical benefit is claimed.")
+p=doc.add_paragraph("Keep the distinction between implemented software and planned research clear. The population figures are from the ABS 2020–2022 study, published in 2023. The PMData benchmark reports real external-cohort measurements from run 48224807985, not target-cohort validation or a user-study result. The app model did not outperform its baseline. No clinical benefit is claimed.")
 doc.add_page_break()
 
 for heading, timing, body in speech:
